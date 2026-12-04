@@ -29,7 +29,8 @@ create table auth.users (
   confirmation_token text,
   recovery_token text,
   email_change_token_new text,
-  email_change text
+  email_change text,
+  banned_until timestamptz
 );
 
 create table auth.identities (
@@ -41,6 +42,13 @@ create table auth.identities (
   last_sign_in_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
+);
+
+-- GoTrue session table (refresh tokens cascade from it in the real schema).
+create table auth.sessions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now()
 );
 
 -- Mirrors real Supabase: auth.uid() reads the `sub` claim, auth.jwt()

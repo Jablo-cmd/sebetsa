@@ -17,6 +17,9 @@ Never include production credentials, tokens, personal information, or customer 
 
 - Tenant isolation is enforced server-side with PostgreSQL RLS/Force RLS.
 - Authorization must not rely on client-side route visibility.
+- Account and organisation status are enforced in PostgreSQL: `current_tenant_id()` resolves to a never-matching value for deactivated profiles and non-active organisations, and deactivating a profile bans its auth user and revokes its sessions. A role change still takes effect only when the user's JWT refreshes (up to `jwt_expiry`).
+- Any policy or function that reads the JWT role must also scope by tenant. Tenant guards in PL/pgSQL must use `IS DISTINCT FROM` (a `<>` against NULL skips the check), and helper results must never be NULL.
+- Storage policies must defer to the owning table's RLS instead of re-implementing a wider rule.
 - SECURITY DEFINER functions must pin `search_path`, perform explicit authorization, and have least-privilege EXECUTE grants.
 - Service-role credentials are server-side only and must never be shipped to the browser.
 - External webhooks must authenticate the provider, validate event identity, reject replays, and be idempotent.
