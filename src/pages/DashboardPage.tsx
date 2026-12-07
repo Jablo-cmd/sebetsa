@@ -5,7 +5,7 @@ import {
   DashboardScreen,
   DashboardHeading,
 } from '@/features/dashboard/components/DashboardPrimitives';
-import { PlatformOverview } from '@/features/platform/components/PlatformOverview';
+import { CommandCenter } from '@/features/platform/components/CommandCenter';
 import { WorkspaceDashboard } from '@/features/dashboard/personas/WorkspaceDashboard';
 
 /**
@@ -24,9 +24,9 @@ export function DashboardPage() {
       <DashboardScreen>
         <DashboardHeading
           title={`Welcome back${profile?.firstName ? `, ${profile.firstName}` : ''}`}
-          subtitle="Platform overview: subscribers and finances"
+          subtitle="Platform command center"
         />
-        <PlatformOverview />
+        <CommandCenter />
       </DashboardScreen>
     );
   }

@@ -123,7 +123,7 @@ describe('resolveNavForRole', () => {
 
   it('shows the platform owner no organization-level modules', () => {
     const l = labels('platform_administrator');
-    for (const hidden of ['Clients', 'Sites', 'Employees', 'Incidents', 'Users & Roles', 'Reports']) {
+    for (const hidden of ['My Schedule', 'Notifications', 'Clients', 'Sites', 'Employees', 'Incidents', 'Users & Roles', 'Reports']) {
       expect(l).not.toContain(hidden);
     }
   });

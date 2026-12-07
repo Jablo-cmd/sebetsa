@@ -1762,6 +1762,39 @@ export type Database = {
           },
         ]
       }
+      subscription_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          id: string
+          organization_id: string
+          paid_at: string
+          period_month: string
+          reference: string | null
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          currency?: string
+          id?: string
+          organization_id: string
+          paid_at?: string
+          period_month: string
+          reference?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          organization_id?: string
+          paid_at?: string
+          period_month?: string
+          reference?: string | null
+        }
+        Relationships: []
+      }
       subscriptions: {
         Row: {
           billable_units: number
@@ -3573,19 +3606,9 @@ export type Database = {
           trainings_completed_count: number
         }[]
       }
-      platform_overview: {
+      platform_command_center: {
         Args: Record<string, never>
-        Returns: {
-          total_subscribers: number
-          active_subscribers: number
-          pending_subscribers: number
-          inactive_subscribers: number
-          suspended_subscribers: number
-          trialing_count: number
-          paying_count: number
-          past_due_count: number
-          revenue: { currency: string; monthly_recurring: number; past_due: number }[]
-        }[]
+        Returns: Json
       }
       set_employee_skill: {
         Args: { p_employee_id: string; p_skill_id: string; p_proficiency_level: Database["public"]["Enums"]["proficiency_level"] }

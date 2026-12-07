@@ -23,7 +23,7 @@ export function BillingModal({ organizationId, organizationName, existing, onClo
   const [status, setStatus] = useState<SubscriptionStatus>('trialing');
   const [renewsAt, setRenewsAt] = useState('');
   const [units, setUnits] = useState('0');
-  const [unitLabel, setUnitLabel] = useState('trucks');
+  const [unitLabel, setUnitLabel] = useState('units');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -35,7 +35,7 @@ export function BillingModal({ organizationId, organizationName, existing, onClo
     setStatus(existing?.status ?? 'trialing');
     setRenewsAt(existing?.renewsAt ?? '');
     setUnits(String(existing?.billableUnits ?? 0));
-    setUnitLabel(existing?.unitLabel ?? 'trucks');
+    setUnitLabel(existing?.unitLabel ?? 'units');
     setError(null);
   }, [organizationId, existing]);
 
@@ -92,8 +92,8 @@ export function BillingModal({ organizationId, organizationName, existing, onClo
           <TextField label="Currency" value={currency} onChange={(e) => setCurrency(e.target.value)} maxLength={3} />
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <TextField label="Quantity billed on" type="number" min="0" step="1" value={units} onChange={(e) => setUnits(e.target.value)} hint="Entered by you, e.g. number of trucks." />
-          <TextField label="Unit" value={unitLabel} onChange={(e) => setUnitLabel(e.target.value)} placeholder="trucks" />
+          <TextField label="Quantity billed on" type="number" min="0" step="1" value={units} onChange={(e) => setUnits(e.target.value)} hint="Optional. What the plan is priced on, e.g. seats." />
+          <TextField label="Unit" value={unitLabel} onChange={(e) => setUnitLabel(e.target.value)} placeholder="seats" />
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>

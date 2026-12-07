@@ -5,6 +5,7 @@ import { MenuIcon } from '@/components/ui/icons';
 import { UserMenu } from '@/components/layout/UserMenu';
 import { NotificationBell } from '@/features/notifications/components/NotificationBell';
 import { useCurrentOrganization } from '@/features/tenant/hooks/useCurrentOrganization';
+import { usePermissions } from '@/hooks/usePermissions';
 import { getPageTitle } from '@/lib/pageTitles';
 
 export interface DashboardHeaderProps {
@@ -19,8 +20,10 @@ export interface DashboardHeaderProps {
  */
 export function DashboardHeader({ onMenuClick }: DashboardHeaderProps) {
   const organization = useCurrentOrganization();
+  const { can } = usePermissions();
   const { pathname } = useLocation();
   const { title, section } = getPageTitle(pathname);
+  const canSeePlatform = can('platform.view');
 
   return (
     <header className="flex h-[4.5rem] shrink-0 items-center justify-between gap-4 bg-transparent px-4 sm:px-6">
@@ -57,7 +60,7 @@ export function DashboardHeader({ onMenuClick }: DashboardHeaderProps) {
           </span>
         </span>
         <div className="hidden h-9 w-px bg-border sm:block" />
-        <NotificationBell to="/notifications" />
+        {!canSeePlatform && <NotificationBell to="/notifications" />}
         <ThemeToggle />
         <UserMenu />
       </div>

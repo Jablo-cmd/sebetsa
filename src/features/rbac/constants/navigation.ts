@@ -31,6 +31,8 @@ export interface NavItemDef {
   permission?: Permission | Permission[];
   /** Exact-match active state — for a path that is a prefix of sibling paths. */
   end?: boolean;
+  /** Belongs to an organization's own workspace; never shown to the platform owner. */
+  tenantOnly?: boolean;
 }
 
 export interface NavGroupDef {
@@ -76,7 +78,7 @@ export const NAV_MODEL: NavGroupDef[] = [
     label: 'Operations',
     items: [
       { label: 'Schedule', path: '/schedule', icon: CalendarIcon, permission: 'scheduling.view', end: true },
-      { label: 'My Schedule', path: '/schedule/mine', icon: CalendarIcon },
+      { label: 'My Schedule', path: '/schedule/mine', icon: CalendarIcon, tenantOnly: true },
       { label: 'Shift Definitions', path: '/schedule/definitions', icon: ClipboardListIcon, permission: 'scheduling.manage' },
       { label: 'Availability', path: '/schedule/availability', icon: CheckIcon, permission: 'availability.view' },
       { label: 'Attendance', path: '/attendance', icon: CheckIcon, permission: 'attendance.view' },
@@ -136,8 +138,8 @@ export const NAV_MODEL: NavGroupDef[] = [
   {
     label: 'Communication',
     items: [
-      { label: 'Notifications', path: '/notifications', icon: ChatIcon, end: true },
-      { label: 'Notification Preferences', path: '/notifications/settings', icon: GearIcon },
+      { label: 'Notifications', path: '/notifications', icon: ChatIcon, end: true, tenantOnly: true },
+      { label: 'Notification Preferences', path: '/notifications/settings', icon: GearIcon, tenantOnly: true },
     ],
   },
   {
@@ -151,6 +153,7 @@ export const NAV_MODEL: NavGroupDef[] = [
 ];
 
 function itemVisible(role: UserRole | null | undefined, item: NavItemDef): boolean {
+  if (item.tenantOnly && role === 'platform_administrator') return false;
   if (!item.permission) return true;
   const perms = Array.isArray(item.permission) ? item.permission : [item.permission];
   return hasAnyPermission(role, perms);

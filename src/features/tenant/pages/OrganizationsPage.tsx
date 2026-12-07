@@ -5,8 +5,9 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { LoadingBlock } from '@/components/ui/LoadingBlock';
 import { useTenant } from '@/features/tenant/context/tenantContext';
 import { OrganizationsTable } from '@/features/tenant/components/OrganizationsTable';
+import { PaymentModal } from '@/features/platform/components/PaymentModal';
 import { BillingModal } from '@/features/platform/components/BillingModal';
-import { platformBilling } from '@/features/platform/services/platformService';
+import { currentPeriodMonth, platformBilling } from '@/features/platform/services/platformService';
 import type { Subscription } from '@/features/platform/services/platformService';
 import type { Organization } from '@/types/organization.types';
 import { CreateOrganizationModal } from '@/features/tenant/components/CreateOrganizationModal';
@@ -23,9 +24,15 @@ export function OrganizationsPage() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
   const [billingFor, setBillingFor] = useState<Organization | null>(null);
+  const [paymentFor, setPaymentFor] = useState<Organization | null>(null);
+  const [paidIds, setPaidIds] = useState<Set<string>>(new Set());
 
   const loadSubscriptions = useCallback(() => {
     platformBilling.listSubscriptions().then(setSubscriptions).catch(() => setSubscriptions([]));
+    platformBilling
+      .listPaymentsForMonth(currentPeriodMonth())
+      .then((p) => setPaidIds(new Set(p.map((x) => x.organizationId))))
+      .catch(() => setPaidIds(new Set()));
   }, []);
 
   useEffect(() => {
@@ -53,6 +60,8 @@ export function OrganizationsPage() {
           organizations={availableOrganizations}
           subscriptions={subscriptions}
           onEditBilling={setBillingFor}
+          onRecordPayment={setPaymentFor}
+          paidOrganizationIds={paidIds}
         />
       )}
 
@@ -61,6 +70,14 @@ export function OrganizationsPage() {
         organizationName={billingFor?.name ?? ''}
         existing={subscriptions.find((x) => x.organizationId === billingFor?.id) ?? null}
         onClose={() => setBillingFor(null)}
+        onSaved={loadSubscriptions}
+      />
+
+      <PaymentModal
+        organizationId={paymentFor?.id ?? null}
+        organizationName={paymentFor?.name ?? ''}
+        subscription={subscriptions.find((x) => x.organizationId === paymentFor?.id) ?? null}
+        onClose={() => setPaymentFor(null)}
         onSaved={loadSubscriptions}
       />
 

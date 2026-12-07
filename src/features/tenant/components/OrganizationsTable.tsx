@@ -6,6 +6,8 @@ export interface OrganizationsTableProps {
   organizations: Organization[];
   subscriptions?: Subscription[];
   onEditBilling?: (organization: Organization) => void;
+  onRecordPayment?: (organization: Organization) => void;
+  paidOrganizationIds?: Set<string>;
 }
 
 const STATUS_CLASSES: Record<Organization['status'], string> = {
@@ -15,7 +17,13 @@ const STATUS_CLASSES: Record<Organization['status'], string> = {
   suspended: 'text-danger-600',
 };
 
-export function OrganizationsTable({ organizations, subscriptions = [], onEditBilling }: OrganizationsTableProps) {
+export function OrganizationsTable({
+  organizations,
+  subscriptions = [],
+  onEditBilling,
+  onRecordPayment,
+  paidOrganizationIds = new Set<string>(),
+}: OrganizationsTableProps) {
   if (organizations.length === 0) {
     return (
       <p className="rounded-card border border-border bg-surface-raised px-4 py-10 text-center text-sm text-content-tertiary">
@@ -47,6 +55,11 @@ export function OrganizationsTable({ organizations, subscriptions = [], onEditBi
               </th>
             )}
             {onEditBilling && (
+              <th scope="col" className="px-4 py-3 font-medium">
+                This month
+              </th>
+            )}
+            {onEditBilling && (
               <th scope="col" className="px-4 py-3 text-right font-medium">
                 Billing
               </th>
@@ -74,7 +87,21 @@ export function OrganizationsTable({ organizations, subscriptions = [], onEditBi
                   </td>
                 )}
                 {onEditBilling && (
-                  <td className="px-4 py-3 text-right">
+                  <td className="px-4 py-3 text-content-secondary">
+                    {paidOrganizationIds.has(organization.id) ? 'Paid' : 'Unpaid'}
+                  </td>
+                )}
+                {onEditBilling && (
+                  <td className="flex justify-end gap-2 px-4 py-3 text-right">
+                    {onRecordPayment && !paidOrganizationIds.has(organization.id) && (
+                      <button
+                        type="button"
+                        onClick={() => onRecordPayment(organization)}
+                        className="focus-ring rounded-full bg-brand-600 px-3.5 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-brand-500"
+                      >
+                        Record payment
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => onEditBilling(organization)}
