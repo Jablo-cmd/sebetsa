@@ -44,3 +44,45 @@ async function getOverview(): Promise<PlatformOverviewData> {
 }
 
 export const platformService = { getOverview };
+
+export type SubscriptionStatus = 'trialing' | 'active' | 'past_due' | 'cancelled';
+
+export interface Subscription {
+  organizationId: string;
+  planName: string;
+  status: SubscriptionStatus;
+  monthlyAmount: number;
+  currency: string;
+  renewsAt: string | null;
+}
+
+async function listSubscriptions(): Promise<Subscription[]> {
+  const { data, error } = await supabase.from('subscriptions').select('*');
+  if (error) throw error;
+  return data.map((r) => ({
+    organizationId: r.organization_id,
+    planName: r.plan_name,
+    status: r.status,
+    monthlyAmount: Number(r.monthly_amount),
+    currency: r.currency,
+    renewsAt: r.renews_at,
+  }));
+}
+
+async function saveSubscription(input: Subscription): Promise<void> {
+  const { error } = await supabase.from('subscriptions').upsert(
+    {
+      organization_id: input.organizationId,
+      plan_name: input.planName,
+      status: input.status,
+      monthly_amount: input.monthlyAmount,
+      currency: input.currency,
+      renews_at: input.renewsAt,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: 'organization_id' },
+  );
+  if (error) throw error;
+}
+
+export const platformBilling = { listSubscriptions, saveSubscription };

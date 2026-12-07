@@ -1762,6 +1762,45 @@ export type Database = {
           },
         ]
       }
+      subscriptions: {
+        Row: {
+          created_at: string
+          currency: string
+          id: string
+          monthly_amount: number
+          organization_id: string
+          plan_name: string
+          renews_at: string | null
+          started_at: string
+          status: Database["public"]["Enums"]["subscription_status"]
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          currency?: string
+          id?: string
+          monthly_amount?: number
+          organization_id: string
+          plan_name: string
+          renews_at?: string | null
+          started_at?: string
+          status?: Database["public"]["Enums"]["subscription_status"]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          id?: string
+          monthly_amount?: number
+          organization_id?: string
+          plan_name?: string
+          renews_at?: string | null
+          started_at?: string
+          status?: Database["public"]["Enums"]["subscription_status"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       organizations: {
         Row: {
           address: string | null
@@ -4343,6 +4382,7 @@ export type Database = {
       }
     }
     Enums: {
+      subscription_status: "trialing" | "active" | "past_due" | "cancelled"
       attendance_status:
         | "present"
         | "late"

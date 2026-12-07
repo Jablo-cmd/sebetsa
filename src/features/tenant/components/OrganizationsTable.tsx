@@ -1,8 +1,11 @@
 import { cn } from '@/lib/cn';
+import type { Subscription } from '@/features/platform/services/platformService';
 import type { Organization } from '@/types/organization.types';
 
 export interface OrganizationsTableProps {
   organizations: Organization[];
+  subscriptions?: Subscription[];
+  onEditBilling?: (organization: Organization) => void;
 }
 
 const STATUS_CLASSES: Record<Organization['status'], string> = {
@@ -12,7 +15,7 @@ const STATUS_CLASSES: Record<Organization['status'], string> = {
   suspended: 'text-danger-600',
 };
 
-export function OrganizationsTable({ organizations }: OrganizationsTableProps) {
+export function OrganizationsTable({ organizations, subscriptions = [], onEditBilling }: OrganizationsTableProps) {
   if (organizations.length === 0) {
     return (
       <p className="rounded-card border border-border bg-surface-raised px-4 py-10 text-center text-sm text-content-tertiary">
@@ -38,6 +41,16 @@ export function OrganizationsTable({ organizations }: OrganizationsTableProps) {
             <th scope="col" className="px-4 py-3 font-medium">
               Subscribed
             </th>
+            {onEditBilling && (
+              <th scope="col" className="px-4 py-3 font-medium">
+                Plan
+              </th>
+            )}
+            {onEditBilling && (
+              <th scope="col" className="px-4 py-3 text-right font-medium">
+                Billing
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -52,6 +65,25 @@ export function OrganizationsTable({ organizations }: OrganizationsTableProps) {
                 <td className="px-4 py-3 text-content-secondary">
                   {new Date(organization.createdAt).toLocaleDateString()}
                 </td>
+                {onEditBilling && (
+                  <td className="px-4 py-3 text-content-secondary">
+                    {(() => {
+                      const sub = subscriptions.find((x) => x.organizationId === organization.id);
+                      return sub ? `${sub.planName} · ${sub.currency} ${sub.monthlyAmount.toFixed(2)} · ${sub.status.replace('_', ' ')}` : 'Not set';
+                    })()}
+                  </td>
+                )}
+                {onEditBilling && (
+                  <td className="px-4 py-3 text-right">
+                    <button
+                      type="button"
+                      onClick={() => onEditBilling(organization)}
+                      className="focus-ring rounded-full border border-border-strong bg-surface-raised px-3.5 py-1.5 text-xs font-medium text-content-secondary shadow-sm hover:text-content-primary"
+                    >
+                      Edit billing
+                    </button>
+                  </td>
+                )}
               </tr>
             );
           })}
