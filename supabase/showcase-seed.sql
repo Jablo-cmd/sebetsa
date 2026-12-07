@@ -545,6 +545,24 @@ begin
      set first_name = 'Elmarie', last_name = 'Botha', email = 'elmarie.botha@demo.sebetsa.local'
    where id = '00000000-0000-4000-8000-000000000060' and first_name = 'Demo';
 
+  -- Live work for the demo field-employee login (employee@demo.sebetsa.local -> SB-0012).
+  insert into public.tasks (tenant_id, site_id, assignee_id, supervisor_id, title, description, priority, status, due_at, requires_evidence)
+  select t, e.home_site_id, e.id, e.supervisor_id, v.title, 'Assigned for the showcase walkthrough.', v.prio::public.task_priority, v.status::public.task_status, now() + v.due, false
+    from public.employees e
+    cross join (values
+      ('Morning lobby clean and sign-off',   'high',   'open',        interval '4 hours'),
+      ('Restock washrooms - level 1 and 2',  'normal', 'in_progress', interval '8 hours'),
+      ('Check emergency exit signage',       'normal', 'open',        interval '1 day')
+    ) v(title, prio, status, due)
+   where e.tenant_id = t and e.employee_number = 'SB-0012'
+     and not exists (select 1 from public.tasks x where x.assignee_id = e.id and x.description = 'Assigned for the showcase walkthrough.');
+
+  insert into public.leave_requests (tenant_id, employee_id, leave_type_id, start_date, end_date, reason)
+  select t, e.id, lt.id, current_date + 21, current_date + 23, 'Family event'
+    from public.employees e join public.leave_types lt on lt.tenant_id = t and lt.name = 'Annual'
+   where e.tenant_id = t and e.employee_number = 'SB-0012'
+     and not exists (select 1 from public.leave_requests x where x.employee_id = e.id);
+
   -- Give that site a working week so the schedule is not empty on first view.
   insert into public.shifts (tenant_id, site_id, employee_id, starts_at, ends_at, status, shift_definition_id)
   select t, '00000000-0000-4000-8000-000000000030', '00000000-0000-4000-8000-000000000060',
