@@ -17,7 +17,20 @@ function named<T extends ComponentType<object>>(
   load: () => Promise<Record<string, T>>,
   exportName: string,
 ) {
-  return lazy(() => load().then((module) => ({ default: module[exportName] as T })));
+  return lazy(() =>
+    load()
+      .then((module) => ({ default: module[exportName] as T }))
+      .catch((error: unknown) => {
+        // A page file missing after a new deploy: reload once to get the new version.
+        const key = 'sebetsa-chunk-reload';
+        const last = Number(sessionStorage.getItem(key) ?? 0);
+        if (Date.now() - last > 30_000) {
+          sessionStorage.setItem(key, String(Date.now()));
+          window.location.reload();
+        }
+        throw error;
+      }),
+  );
 }
 
 const LoginPage = named(() => import('@/features/auth/pages/LoginPage'), 'LoginPage');
