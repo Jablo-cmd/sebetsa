@@ -54,6 +54,8 @@ export interface Subscription {
   monthlyAmount: number;
   currency: string;
   renewsAt: string | null;
+  billableUnits: number;
+  unitLabel: string;
 }
 
 async function listSubscriptions(): Promise<Subscription[]> {
@@ -66,6 +68,8 @@ async function listSubscriptions(): Promise<Subscription[]> {
     monthlyAmount: Number(r.monthly_amount),
     currency: r.currency,
     renewsAt: r.renews_at,
+    billableUnits: r.billable_units,
+    unitLabel: r.unit_label,
   }));
 }
 
@@ -78,6 +82,8 @@ async function saveSubscription(input: Subscription): Promise<void> {
       monthly_amount: input.monthlyAmount,
       currency: input.currency,
       renews_at: input.renewsAt,
+      billable_units: input.billableUnits,
+      unit_label: input.unitLabel,
       updated_at: new Date().toISOString(),
     },
     { onConflict: 'organization_id' },

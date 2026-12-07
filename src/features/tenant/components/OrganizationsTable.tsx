@@ -69,7 +69,7 @@ export function OrganizationsTable({ organizations, subscriptions = [], onEditBi
                   <td className="px-4 py-3 text-content-secondary">
                     {(() => {
                       const sub = subscriptions.find((x) => x.organizationId === organization.id);
-                      return sub ? `${sub.planName} · ${sub.currency} ${sub.monthlyAmount.toFixed(2)} · ${sub.status.replace('_', ' ')}` : 'Not set';
+                      return sub ? `${sub.planName} · ${sub.billableUnits} ${sub.unitLabel} · ${sub.currency} ${sub.monthlyAmount.toFixed(2)} · ${sub.status.replace('_', ' ')}` : 'Not set';
                     })()}
                   </td>
                 )}

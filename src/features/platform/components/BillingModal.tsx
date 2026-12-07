@@ -22,6 +22,8 @@ export function BillingModal({ organizationId, organizationName, existing, onClo
   const [currency, setCurrency] = useState('ZAR');
   const [status, setStatus] = useState<SubscriptionStatus>('trialing');
   const [renewsAt, setRenewsAt] = useState('');
+  const [units, setUnits] = useState('0');
+  const [unitLabel, setUnitLabel] = useState('trucks');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -32,6 +34,8 @@ export function BillingModal({ organizationId, organizationName, existing, onClo
     setCurrency(existing?.currency ?? 'ZAR');
     setStatus(existing?.status ?? 'trialing');
     setRenewsAt(existing?.renewsAt ?? '');
+    setUnits(String(existing?.billableUnits ?? 0));
+    setUnitLabel(existing?.unitLabel ?? 'trucks');
     setError(null);
   }, [organizationId, existing]);
 
@@ -41,6 +45,8 @@ export function BillingModal({ organizationId, organizationName, existing, onClo
     const monthlyAmount = Number(amount);
     if (!planName.trim()) return setError('Plan name is required.');
     if (!Number.isFinite(monthlyAmount) || monthlyAmount < 0) return setError('Enter a valid monthly amount.');
+    const billableUnits = Math.trunc(Number(units));
+    if (!Number.isFinite(billableUnits) || billableUnits < 0) return setError('Enter a valid quantity.');
     setSaving(true);
     setError(null);
     try {
@@ -51,6 +57,8 @@ export function BillingModal({ organizationId, organizationName, existing, onClo
         monthlyAmount,
         currency: currency.trim().toUpperCase() || 'ZAR',
         renewsAt: renewsAt || null,
+        billableUnits,
+        unitLabel: unitLabel.trim() || 'units',
       });
       onSaved();
       onClose();
@@ -82,6 +90,10 @@ export function BillingModal({ organizationId, organizationName, existing, onClo
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <TextField label="Monthly amount" type="number" min="0" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} />
           <TextField label="Currency" value={currency} onChange={(e) => setCurrency(e.target.value)} maxLength={3} />
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <TextField label="Quantity billed on" type="number" min="0" step="1" value={units} onChange={(e) => setUnits(e.target.value)} hint="Entered by you, e.g. number of trucks." />
+          <TextField label="Unit" value={unitLabel} onChange={(e) => setUnitLabel(e.target.value)} placeholder="trucks" />
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>

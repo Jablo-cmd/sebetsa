@@ -1764,6 +1764,7 @@ export type Database = {
       }
       subscriptions: {
         Row: {
+          billable_units: number
           created_at: string
           currency: string
           id: string
@@ -1773,9 +1774,12 @@ export type Database = {
           renews_at: string | null
           started_at: string
           status: Database["public"]["Enums"]["subscription_status"]
+          unit_label: string
           updated_at: string
         }
         Insert: {
+          billable_units?: number
+          unit_label?: string
           created_at?: string
           currency?: string
           id?: string
@@ -1788,6 +1792,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          billable_units?: number
+          unit_label?: string
           created_at?: string
           currency?: string
           id?: string
