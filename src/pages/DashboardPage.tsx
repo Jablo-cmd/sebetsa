@@ -1,12 +1,11 @@
 import { useAuth } from '@/features/auth/context/authContext';
 import { useProfile } from '@/features/profile/context/profileContext';
-import { useTenant } from '@/features/tenant/context/tenantContext';
 import { rbacService } from '@/features/rbac/services/rbacService';
 import {
   DashboardScreen,
   DashboardHeading,
-  NoOrganizationSelectedState,
 } from '@/features/dashboard/components/DashboardPrimitives';
+import { PlatformOverview } from '@/features/platform/components/PlatformOverview';
 import { WorkspaceDashboard } from '@/features/dashboard/personas/WorkspaceDashboard';
 
 /**
@@ -18,17 +17,16 @@ import { WorkspaceDashboard } from '@/features/dashboard/personas/WorkspaceDashb
 export function DashboardPage() {
   const { user } = useAuth();
   const { profile } = useProfile();
-  const { tenant } = useTenant();
-  const isPlatformLevel = rbacService.can(user?.role ?? null, 'tenant.switch');
+  const isPlatformLevel = rbacService.can(user?.role ?? null, 'platform.view');
 
-  if (isPlatformLevel && !tenant?.organization) {
+  if (isPlatformLevel) {
     return (
       <DashboardScreen>
         <DashboardHeading
           title={`Welcome back${profile?.firstName ? `, ${profile.firstName}` : ''}`}
-          subtitle={profile?.role ? profile.role.replace(/_/g, ' ') : 'No role assigned'}
+          subtitle="Platform overview: subscribers and finances"
         />
-        <NoOrganizationSelectedState />
+        <PlatformOverview />
       </DashboardScreen>
     );
   }

@@ -3,9 +3,6 @@ import type { Organization } from '@/types/organization.types';
 
 export interface OrganizationsTableProps {
   organizations: Organization[];
-  activeOrganizationId: string | null;
-  onSwitch: (organization: Organization) => void;
-  switchingId: string | null;
 }
 
 const STATUS_CLASSES: Record<Organization['status'], string> = {
@@ -15,16 +12,11 @@ const STATUS_CLASSES: Record<Organization['status'], string> = {
   suspended: 'text-danger-600',
 };
 
-export function OrganizationsTable({
-  organizations,
-  activeOrganizationId,
-  onSwitch,
-  switchingId,
-}: OrganizationsTableProps) {
+export function OrganizationsTable({ organizations }: OrganizationsTableProps) {
   if (organizations.length === 0) {
     return (
       <p className="rounded-card border border-border bg-surface-raised px-4 py-10 text-center text-sm text-content-tertiary">
-        No organizations have been created yet.
+        No subscribers yet.
       </p>
     );
   }
@@ -35,7 +27,7 @@ export function OrganizationsTable({
         <thead>
           <tr className="border-b border-border bg-surface-raised text-xs uppercase tracking-wide text-content-tertiary">
             <th scope="col" className="px-4 py-3 font-medium">
-              Organization
+              Subscriber
             </th>
             <th scope="col" className="px-4 py-3 font-medium">
               Industry
@@ -43,14 +35,13 @@ export function OrganizationsTable({
             <th scope="col" className="px-4 py-3 font-medium">
               Status
             </th>
-            <th scope="col" className="px-4 py-3 text-right font-medium">
-              Action
+            <th scope="col" className="px-4 py-3 font-medium">
+              Subscribed
             </th>
           </tr>
         </thead>
         <tbody>
           {organizations.map((organization) => {
-            const isActive = organization.id === activeOrganizationId;
             return (
               <tr key={organization.id} className="border-b border-border last:border-0">
                 <td className="px-4 py-3 font-medium text-content-primary">{organization.name}</td>
@@ -58,21 +49,8 @@ export function OrganizationsTable({
                 <td className={cn('px-4 py-3 capitalize', STATUS_CLASSES[organization.status])}>
                   {organization.status}
                 </td>
-                <td className="px-4 py-3 text-right">
-                  {isActive ? (
-                    <span className="text-xs font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-300">
-                      Active
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => onSwitch(organization)}
-                      disabled={switchingId === organization.id}
-                      className="focus-ring rounded-md border border-border-strong px-3 py-1.5 text-xs font-medium text-content-secondary hover:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      {switchingId === organization.id ? 'Switching…' : 'Switch to this organization'}
-                    </button>
-                  )}
+                <td className="px-4 py-3 text-content-secondary">
+                  {new Date(organization.createdAt).toLocaleDateString()}
                 </td>
               </tr>
             );

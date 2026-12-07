@@ -116,9 +116,16 @@ describe('resolveNavForRole', () => {
     }
   });
 
-  it('restricts Organizations (tenant switching) to platform admins', () => {
-    expect(labels('platform_administrator')).toContain('Organizations');
-    expect(labels('organization_administrator')).not.toContain('Organizations');
+  it('restricts Subscribers to platform admins', () => {
+    expect(labels('platform_administrator')).toContain('Subscribers');
+    expect(labels('organization_administrator')).not.toContain('Subscribers');
+  });
+
+  it('shows the platform owner no organization-level modules', () => {
+    const l = labels('platform_administrator');
+    for (const hidden of ['Clients', 'Sites', 'Employees', 'Incidents', 'Users & Roles', 'Reports']) {
+      expect(l).not.toContain(hidden);
+    }
   });
 
   it('gives a client_user a minimal honest nav', () => {

@@ -12,7 +12,7 @@ export interface PageTitleEntry {
 const PAGE_TITLES: Array<[string, PageTitleEntry]> = [
   ['/dashboard', { title: 'Dashboard', section: 'Overview' }],
   ['/my-profile', { title: 'My Profile', section: 'Administration' }],
-  ['/organizations', { title: 'Organizations', section: 'Administration' }],
+  ['/organizations', { title: 'Subscribers', section: 'Administration' }],
   ['/users', { title: 'Users & Roles', section: 'Administration' }],
   ['/regions', { title: 'Regions', section: 'Organisation' }],
   ['/clients', { title: 'Clients', section: 'Organisation' }],

@@ -21,7 +21,7 @@ export function TenantProvider({ children }: { children: ReactNode }) {
   const [availableOrganizations, setAvailableOrganizations] = useState<Organization[]>([]);
   const [availableOrganizationsLoading, setAvailableOrganizationsLoading] = useState(false);
 
-  const isPlatformLevel = rbacService.can(user?.role ?? null, 'tenant.switch');
+  const isPlatformLevel = rbacService.can(user?.role ?? null, 'platform.view');
 
   const loadTenant = useCallback(
     async (tenantId: string | null, isPlatformLevelAccess = false) => {
@@ -95,13 +95,12 @@ export function TenantProvider({ children }: { children: ReactNode }) {
 
   const switchTenant = useCallback(
     async (organizationId: string) => {
-      if (!isPlatformLevel) {
-        console.warn('Tenant switching is restricted to platform-level roles.');
-        return;
-      }
-      await loadTenant(organizationId, true);
+      // The platform owner never enters a subscriber's workspace: tenant data
+      // belongs to the organization (also enforced by RLS).
+      void organizationId;
+      console.warn('Switching into an organization is not permitted.');
     },
-    [isPlatformLevel, loadTenant],
+    [],
   );
 
   const createOrganization = useCallback(

@@ -204,7 +204,7 @@ export function AppRoutes() {
                   inherently self-scoped, not a permission-gated module. */}
               <Route path="/schedule/mine" element={<MySchedulePage />} />
 
-              <Route element={<RequirePermission permission="tenant.switch" />}>
+              <Route element={<RequirePermission permission="platform.view" />}>
                 <Route path="/organizations" element={<OrganizationsPage />} />
               </Route>
 

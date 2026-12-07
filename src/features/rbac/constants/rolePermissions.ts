@@ -33,52 +33,12 @@ import type { Permission } from '@/features/rbac/types/permission.types';
  * Keep this file and those RLS policies in sync if either changes.
  */
 export const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
-  platform_administrator: [
-    'organization.view',
-    'organization.manage',
-    'tenant.switch',
-    'profile.view_any',
-    'profile.manage_any',
-    'org_structure.view',
-    'org_structure.manage',
-    'department.view',
-    'department.manage',
-    'position.view',
-    'position.manage',
-    'employee.view',
-    'employee.manage',
-    'team.view',
-    'team.manage',
-    'site_assignment.view',
-    'site_assignment.manage',
-    'scheduling.view',
-    'scheduling.manage',
-    'availability.view',
-    'availability.manage',
-    'attendance.view',
-    'attendance.manage',
-    'leave.view',
-    'leave.manage',
-    'leave.approve',
-    'task.view',
-    'task.manage',
-    'document.view',
-    'document.manage',
-    'development.view',
-    'development.manage',
-    'reports.view',
-    'reports.export',
-    'incident.view',
-    'incident.manage',
-    'compliance.view',
-    'compliance.manage',
-    'asset.view',
-    'asset.manage',
-    'inventory.view',
-    'inventory.manage',
-    'procurement.view',
-    'procurement.manage',
-  ],
+  // The platform owner runs the SaaS business (subscribers + finances) and has
+  // NO access to any organization's own operational data — see the
+  // platform_admin_blocked RESTRICTIVE policies in
+  // 20261207180000_platform_owner_data_boundary.sql. Do not add tenant-module
+  // permissions here.
+  platform_administrator: ['organization.view', 'organization.manage', 'platform.view'],
   organization_administrator: [
     'organization.view',
     'organization.manage',

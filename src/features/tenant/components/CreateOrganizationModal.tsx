@@ -21,7 +21,7 @@ export interface CreateOrganizationModalProps {
 
 /** Onboarding is create-only — full profile details are edited afterwards on the Organization Profile page, once the new organization is the active tenant. */
 export function CreateOrganizationModal({ isOpen, onClose, onCreated }: CreateOrganizationModalProps) {
-  const { createOrganization, switchTenant } = useTenant();
+  const { createOrganization } = useTenant();
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const {
@@ -48,7 +48,6 @@ export function CreateOrganizationModal({ isOpen, onClose, onCreated }: CreateOr
         industry: values.industry?.trim() || null,
         status: values.status,
       });
-      await switchTenant(organization.id);
       onCreated(organization);
       onClose();
     } catch (error) {

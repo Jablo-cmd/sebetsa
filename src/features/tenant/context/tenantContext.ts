@@ -9,12 +9,13 @@ export interface TenantContextValue {
   status: TenantLoadStatus;
   tenant: Tenant | null;
   error: string | null;
-  /** Populated only for platform-level roles (RBAC `tenant.switch` permission). */
+  /** Populated only for platform-level roles (RBAC `platform.view` permission). */
   availableOrganizations: Organization[];
   /** True while the initial (or a refreshed) availableOrganizations fetch is in flight. */
   availableOrganizationsLoading: boolean;
+  /** Deprecated no-op: nobody switches into another organization's workspace. */
   switchTenant: (organizationId: string) => Promise<void>;
-  /** Creates a new organization (and adds it to availableOrganizations) — does NOT switch the active tenant to it; call switchTenant(organization.id) afterward if that's wanted. Platform-level roles only. */
+  /** Creates a new organization (and adds it to availableOrganizations) Platform-level roles only. */
   createOrganization: (input: CreateOrganizationInput) => Promise<Organization>;
   refetch: () => Promise<void>;
 }

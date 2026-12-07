@@ -22,13 +22,13 @@ describe('hasPermission', () => {
 
   it('denies every non-baseline permission for a null role', () => {
     expect(hasPermission(null, 'organization.view')).toBe(false);
-    expect(hasPermission(null, 'tenant.switch')).toBe(false);
+    expect(hasPermission(null, 'platform.view')).toBe(false);
   });
 
-  it('grants tenant.switch only to the platform-level role', () => {
-    expect(hasPermission('platform_administrator', 'tenant.switch')).toBe(true);
-    expect(hasPermission('organization_administrator', 'tenant.switch')).toBe(false);
-    expect(hasPermission('employee', 'tenant.switch')).toBe(false);
+  it('grants platform.view only to the platform-level role', () => {
+    expect(hasPermission('platform_administrator', 'platform.view')).toBe(true);
+    expect(hasPermission('organization_administrator', 'platform.view')).toBe(false);
+    expect(hasPermission('employee', 'platform.view')).toBe(false);
   });
 
   it('rejects an out-of-catalogue permission at the type level', () => {
@@ -43,7 +43,7 @@ describe('hasAnyPermission / hasAllPermissions', () => {
   });
 
   it('hasAnyPermission is false if none match', () => {
-    expect(hasAnyPermission('client_user', ['organization.manage', 'tenant.switch'])).toBe(false);
+    expect(hasAnyPermission('client_user', ['organization.manage', 'platform.view'])).toBe(false);
   });
 
   it('hasAllPermissions requires every permission to match', () => {

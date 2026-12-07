@@ -144,7 +144,7 @@ export const NAV_MODEL: NavGroupDef[] = [
     label: 'Administration',
     items: [
       { label: 'Users & Roles', path: '/users', icon: UsersIcon, permission: 'profile.manage_any' },
-      { label: 'Organizations', path: '/organizations', icon: BuildingIcon, permission: 'tenant.switch' },
+      { label: 'Subscribers', path: '/organizations', icon: BuildingIcon, permission: 'platform.view' },
       { label: 'My Profile', path: '/my-profile', icon: UsersIcon },
     ],
   },

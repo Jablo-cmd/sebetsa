@@ -1,11 +1,10 @@
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { Logo } from '@/components/ui/Logo';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { MenuIcon } from '@/components/ui/icons';
 import { UserMenu } from '@/components/layout/UserMenu';
 import { NotificationBell } from '@/features/notifications/components/NotificationBell';
 import { useCurrentOrganization } from '@/features/tenant/hooks/useCurrentOrganization';
-import { usePermissions } from '@/hooks/usePermissions';
 import { getPageTitle } from '@/lib/pageTitles';
 
 export interface DashboardHeaderProps {
@@ -20,10 +19,8 @@ export interface DashboardHeaderProps {
  */
 export function DashboardHeader({ onMenuClick }: DashboardHeaderProps) {
   const organization = useCurrentOrganization();
-  const { can } = usePermissions();
   const { pathname } = useLocation();
   const { title, section } = getPageTitle(pathname);
-  const canSwitchTenant = can('tenant.switch');
 
   return (
     <header className="flex h-[4.5rem] shrink-0 items-center justify-between gap-4 bg-transparent px-4 sm:px-6">
@@ -59,14 +56,6 @@ export function DashboardHeader({ onMenuClick }: DashboardHeaderProps) {
             {organization?.name ?? 'No organization selected'}
           </span>
         </span>
-        {canSwitchTenant && (
-          <Link
-            to="/organizations"
-            className="focus-ring hidden h-9 shrink-0 items-center rounded-full border border-border-strong bg-surface-raised px-4 text-xs font-medium text-content-secondary shadow-sm transition-colors hover:bg-surface-raised hover:text-content-primary sm:flex"
-          >
-            Switch organization
-          </Link>
-        )}
         <div className="hidden h-9 w-px bg-border sm:block" />
         <NotificationBell to="/notifications" />
         <ThemeToggle />
