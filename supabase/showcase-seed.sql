@@ -492,3 +492,71 @@ begin
     from public.profiles p where p.email = 'employee@demo.sebetsa.local';
 end;
 $users$;
+
+-- ---------------------------------------------------------------------------
+-- 3. Showcase tuning (idempotent; safe to re-run)
+-- ---------------------------------------------------------------------------
+do $tune$
+declare
+  t constant uuid := '00000000-0000-4000-8000-000000000001';
+  tz constant text := 'Africa/Johannesburg';
+begin
+  -- Leave: the lifecycle trigger forces new requests to pending, so apply the
+  -- decisions afterwards.
+  update public.leave_requests lr
+     set status = 'approved', decided_at = now() - interval '2 days', decision_notes = 'Approved.'
+    from public.employees e
+   where e.id = lr.employee_id and lr.tenant_id = t and lr.status = 'pending'
+     and e.employee_number in ('SB-0010','SB-0013','SB-0017','SB-0019','SB-0023');
+  update public.leave_requests lr
+     set status = 'rejected', decided_at = now() - interval '1 day', decision_notes = 'Insufficient cover for the period.'
+    from public.employees e
+   where e.id = lr.employee_id and lr.tenant_id = t and lr.status = 'pending' and e.employee_number = 'SB-0015';
+
+  -- Training: put some completions inside the current reporting month.
+  update public.training_enrollments
+     set completed_at = now() - make_interval(days => abs(hashtext(id::text)) % 6)
+   where tenant_id = t and status = 'completed' and completed_at < date_trunc('month', now());
+
+  -- Tasks: a realistic completion mix with a few overdue items. The task state
+  -- machine only allows open -> in_progress -> completed, so step through it.
+  update public.tasks
+     set status = 'completed', completed_at = least(now(), due_at)
+   where tenant_id = t and description = 'Showcase task generated for demonstration.'
+     and status = 'in_progress' and abs(hashtext(id::text)) % 2 = 0;
+  update public.tasks
+     set status = 'in_progress'
+   where tenant_id = t and description = 'Showcase task generated for demonstration.'
+     and status = 'open' and abs(hashtext(id::text)) % 5 < 4;
+  update public.tasks
+     set status = 'completed', completed_at = least(now(), due_at)
+   where tenant_id = t and description = 'Showcase task generated for demonstration.'
+     and status = 'in_progress' and abs(hashtext(id::text)) % 5 < 4;
+  update public.tasks
+     set due_at = now() - interval '1 day' - make_interval(hours => abs(hashtext(id::text)) % 8)
+   where tenant_id = t and description = 'Showcase task generated for demonstration.'
+     and status in ('open', 'in_progress');
+
+  -- Fold the original local-demo records into the showcase story.
+  update public.sites set name = 'Waterfall Business Park' where id = '00000000-0000-4000-8000-000000000030' and name = 'Demo Business Park';
+  update public.clients set name = 'Waterfall Property Group' where id = '00000000-0000-4000-8000-000000000020' and name = 'Demo Property Group';
+  update public.teams set name = 'Waterfall Day Operations' where id = '00000000-0000-4000-8000-000000000070' and name = 'Demo Day Operations';
+  update public.employees
+     set first_name = 'Elmarie', last_name = 'Botha', email = 'elmarie.botha@demo.sebetsa.local'
+   where id = '00000000-0000-4000-8000-000000000060' and first_name = 'Demo';
+
+  -- Give that site a working week so the schedule is not empty on first view.
+  insert into public.shifts (tenant_id, site_id, employee_id, starts_at, ends_at, status, shift_definition_id)
+  select t, '00000000-0000-4000-8000-000000000030', '00000000-0000-4000-8000-000000000060',
+         ((current_date + d) + df.start_time) at time zone tz,
+         ((current_date + d) + df.end_time) at time zone tz,
+         (case when d < 0 then 'completed' when d = 0 then 'confirmed' else 'scheduled' end)::public.shift_status,
+         df.id
+    from generate_series(-3, 7) d
+    join public.shift_definitions df on df.tenant_id = t and df.name = 'Day'
+   where extract(isodow from current_date + d) < 6
+     and not exists (select 1 from public.shifts s
+                      where s.employee_id = '00000000-0000-4000-8000-000000000060'
+                        and s.starts_at = ((current_date + d) + df.start_time) at time zone tz);
+end;
+$tune$;
