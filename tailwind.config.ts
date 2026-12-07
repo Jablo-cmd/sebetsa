@@ -51,6 +51,7 @@ export default {
           raised: 'rgb(var(--sidebar-raised) / <alpha-value>)',
           active: 'rgb(var(--sidebar-active) / <alpha-value>)',
           border: 'rgb(var(--sidebar-border) / <alpha-value>)',
+          fg: 'rgb(var(--sidebar-fg) / <alpha-value>)',
         },
       },
       fontFamily: {
@@ -78,7 +79,7 @@ export default {
         card: '0.375rem',
       },
       boxShadow: {
-        card: '0 1px 2px 0 rgb(11 31 58 / 0.05), 0 1px 3px 0 rgb(11 31 58 / 0.04)',
+        card: '0 1px 2px 0 rgb(28 31 36 / 0.05), 0 1px 3px 0 rgb(28 31 36 / 0.04)',
         'card-dark': '0 1px 2px 0 rgb(0 0 0 / 0.35), 0 1px 3px 0 rgb(0 0 0 / 0.4)',
       },
       keyframes: {
