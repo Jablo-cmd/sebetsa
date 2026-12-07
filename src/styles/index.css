@@ -8,43 +8,43 @@
 
 /**
  * Sebetsa Design System — Design Tokens
- * Executive navy + white institutional palette. Values are R G B triplets
+ * White + grey palette with a touch of silver. Values are R G B triplets
  * (no `rgb()` wrapper) so Tailwind can apply alpha-value opacity modifiers,
  * e.g. bg-brand-600/50.
  *
  * The brand ramp is deliberately re-defined per theme (light vs. dark)
  * rather than shared, the same way surface/border/content already are: a
- * dark, desaturated navy that reads clearly on white loses almost all
- * contrast on a near-black surface, so dark mode uses a brightened navy
- * ramp calibrated for legibility against dark surfaces ("Executive Night
- * Mode"), not a literal inversion of the light-mode values.
+ * dark graphite that reads clearly on white loses almost all
+ * contrast on a near-black surface, so dark mode uses a brightened grey
+ * ramp calibrated for legibility against dark surfaces, not a literal
+ * inversion of the light-mode values.
  */
 :root {
-  --brand-50: 240 244 249;
-  --brand-100: 219 228 238;
-  --brand-200: 186 202 221;
-  --brand-300: 143 167 196;
-  --brand-400: 94 128 163;
-  --brand-500: 23 69 116;
-  --brand-600: 18 52 91;
-  --brand-700: 15 43 75;
-  --brand-800: 12 35 61;
-  --brand-900: 11 31 58;
+  --brand-50: 247 248 249;
+  --brand-100: 238 240 242;
+  --brand-200: 220 223 227;
+  --brand-300: 190 195 201;
+  --brand-400: 140 147 156;
+  --brand-500: 82 89 98;
+  --brand-600: 55 60 68;
+  --brand-700: 42 46 53;
+  --brand-800: 31 35 40;
+  --brand-900: 22 25 29;
 
   --surface: 255 255 255;
   --surface-raised: 255 255 255;
-  --surface-sunken: 238 241 244;
+  --surface-sunken: 243 244 246;
 
-  --border: 216 222 230;
-  --border-strong: 178 187 199;
+  --border: 224 227 231;
+  --border-strong: 196 201 208;
 
-  --content-primary: 23 32 51;
+  --content-primary: 28 31 36;
   /* WCAG AA fix (WCAG AA contrast adjustment): the previous value (100 116 139) measured
      4.759:1 against white but only 4.198:1 against --surface-sunken
      (238 241 244) — the body/sidebar-area background many secondary-text
      elements actually sit on — under the 4.5:1 AA floor. This value
      clears both: 5.743:1 vs white, 5.066:1 vs surface-sunken. */
-  --content-secondary: 88 103 126;
+  --content-secondary: 85 91 100;
   /* WCAG AA fix (WCAG AA contrast adjustment): the previous value (148 163 184) measured
      2.56:1 against white — well under the 4.5:1 AA floor for normal text.
      This value clears both backgrounds it's actually used against
@@ -54,7 +54,7 @@
      secondary" and "AA compliant against the darker of the two
      backgrounds" is genuinely narrow at this hue, not a rounding
      artifact of this fix. */
-  --content-tertiary: 94 108 130;
+  --content-tertiary: 95 101 110;
   --content-inverse: 255 255 255;
 
   --danger-50: 254 242 242;
@@ -78,46 +78,46 @@
   --warning-600: 180 83 9;
 
   /*
-   * The sidebar/drawer is a fixed brand surface — deep navy in both themes,
-   * deliberately NOT overridden under :root.dark — the same way a brand
-   * mark doesn't invert. --sidebar-active is the highlighted/hover row
-   * background inside it.
+   * The sidebar/drawer is a silver-grey surface in light mode and a deep
+   * graphite in dark mode. --sidebar-fg is its text/icon colour and
+   * --sidebar-active is the highlighted row background inside it.
    */
-  --sidebar: 11 31 58;
-  --sidebar-raised: 18 41 71;
-  --sidebar-active: 23 69 116;
-  --sidebar-border: 30 56 91;
+  --sidebar: 236 238 241;
+  --sidebar-raised: 226 229 233;
+  --sidebar-active: 213 217 223;
+  --sidebar-border: 208 212 218;
+  --sidebar-fg: 28 31 36;
 
   color-scheme: light;
 }
 
 :root.dark {
-  --brand-50: 224 234 244;
-  --brand-100: 199 218 236;
-  --brand-200: 165 195 224;
-  --brand-300: 132 172 209;
-  --brand-400: 99 148 194;
-  --brand-500: 74 128 179;
-  --brand-600: 56 108 158;
-  --brand-700: 43 87 130;
-  --brand-800: 32 66 101;
-  --brand-900: 22 46 74;
+  --brand-50: 240 241 243;
+  --brand-100: 222 225 229;
+  --brand-200: 198 203 210;
+  --brand-300: 176 183 192;
+  --brand-400: 150 157 166;
+  --brand-500: 118 125 135;
+  --brand-600: 92 99 109;
+  --brand-700: 74 80 89;
+  --brand-800: 56 61 69;
+  --brand-900: 40 44 50;
 
-  --surface: 10 16 28;
-  --surface-raised: 17 27 45;
-  --surface-sunken: 6 10 20;
+  --surface: 18 20 23;
+  --surface-raised: 26 29 33;
+  --surface-sunken: 12 13 15;
 
-  --border: 34 48 68;
-  --border-strong: 51 70 97;
+  --border: 42 46 52;
+  --border-strong: 62 67 75;
 
-  --content-primary: 236 240 245;
-  --content-secondary: 148 163 184;
+  --content-primary: 238 240 242;
+  --content-secondary: 163 169 178;
   /* WCAG AA fix (WCAG AA contrast adjustment): the previous value (100 116 139) measured
      3.62:1 against --surface-raised — under the 4.5:1 AA floor. This value
      measures 4.925:1, while staying below --content-secondary's own
      6.722:1 to preserve the tier hierarchy. */
-  --content-tertiary: 125 138 158;
-  --content-inverse: 15 23 42;
+  --content-tertiary: 133 139 148;
+  --content-inverse: 20 22 25;
 
   --danger-50: 69 10 10;
   --danger-500: 248 113 113;
@@ -128,6 +128,12 @@
   --warning-50: 69 38 5;
   --warning-500: 251 191 36;
   --warning-600: 245 158 11;
+
+  --sidebar: 14 16 19;
+  --sidebar-raised: 24 27 31;
+  --sidebar-active: 38 42 48;
+  --sidebar-border: 36 40 46;
+  --sidebar-fg: 236 238 241;
 
   color-scheme: dark;
 }

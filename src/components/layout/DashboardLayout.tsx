@@ -27,12 +27,12 @@ export function DashboardLayout() {
             />
             <div className="absolute inset-y-0 left-0 flex w-72 max-w-[80vw] flex-col border-r border-sidebar-border bg-sidebar shadow-card dark:shadow-card-dark">
               <div className="flex h-16 shrink-0 items-center justify-between border-b border-sidebar-border px-4">
-                <span className="text-sm font-semibold uppercase tracking-wide text-white/90">Menu</span>
+                <span className="text-sm font-semibold uppercase tracking-wide text-sidebar-fg/90">Menu</span>
                 <button
                   type="button"
                   onClick={() => setIsMobileNavOpen(false)}
                   aria-label="Close menu"
-                  className="focus-ring rounded-md p-1.5 text-white/70 hover:text-white"
+                  className="focus-ring rounded-md p-1.5 text-sidebar-fg/70 hover:text-sidebar-fg"
                 >
                   <CloseIcon className="h-5 w-5" />
                 </button>
