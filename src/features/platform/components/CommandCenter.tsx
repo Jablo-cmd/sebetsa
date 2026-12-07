@@ -66,7 +66,7 @@ export function CommandCenter() {
 
       <InfoPanel title={`Using the platform right now (${online.length})`}>
         {online.length > 0 ? (
-          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {online.map((p) => (
               <li key={p.organizationId} className="flex items-center justify-between gap-3 rounded-xl bg-surface-sunken px-3.5 py-2.5">
                 <span className="min-w-0 truncate text-sm font-medium text-content-primary">{p.name}</span>
@@ -79,8 +79,8 @@ export function CommandCenter() {
         )}
       </InfoPanel>
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="min-w-0 lg:col-span-2">
           <InfoPanel title={data ? `Revenue · ${monthLabel(data.month, true)}` : 'Revenue'}>
             {loading ? null : data && data.billing.revenue.length > 0 ? (
               <div className="flex flex-col gap-5">
@@ -88,7 +88,7 @@ export function CommandCenter() {
                   const pct = r.expected > 0 ? Math.min(100, Math.round((r.collected / r.expected) * 100)) : 0;
                   return (
                     <div key={r.currency} className="flex flex-col gap-3">
-                      <div className="grid grid-cols-3 gap-3">
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                         <div>
                           <span className="text-xs font-medium text-content-tertiary">Expected</span>
                           <p className="font-display text-2xl font-semibold tracking-tight text-content-primary">{money(r.expected, r.currency)}</p>

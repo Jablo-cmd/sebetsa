@@ -22,7 +22,7 @@ const WIDTH_CLASSES: Record<NonNullable<PageContainerProps['width']>, string> = 
  */
 export function PageContainer({ children, width = 'lg', className }: PageContainerProps) {
   return (
-    <div className={cn('mx-auto flex flex-col gap-6 px-4 py-8 sm:px-6', WIDTH_CLASSES[width], className)}>
+    <div className={cn('mx-auto flex w-full min-w-0 flex-col gap-6 px-4 py-8 sm:px-6', WIDTH_CLASSES[width], className)}>
       {children}
     </div>
   );
