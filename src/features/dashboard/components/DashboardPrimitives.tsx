@@ -6,9 +6,9 @@ export type StatPanelTone = 'neutral' | 'success' | 'warning' | 'danger';
 
 const STAT_VALUE_TONE_CLASSES: Record<StatPanelTone, string> = {
   neutral: 'text-content-primary',
-  success: 'text-success-500',
-  warning: 'text-warning-600 dark:text-warning-500',
-  danger: 'text-danger-600 dark:text-danger-500',
+  success: 'text-content-primary',
+  warning: 'text-content-primary',
+  danger: 'text-content-primary',
 };
 
 interface StatPanelProps {
@@ -23,17 +23,31 @@ interface StatPanelProps {
   tone?: StatPanelTone;
 }
 
-export function StatPanel({ label, value, caption, to, isLoading, tone = 'neutral' }: StatPanelProps) {
+export function StatPanel({
+  label,
+  value,
+  caption,
+  to,
+  isLoading,
+  tone = 'neutral',
+}: StatPanelProps) {
   return (
     <Link
       to={to}
-      className="focus-ring flex flex-col gap-1.5 rounded-card border border-border bg-surface-raised px-4 py-3.5 transition-colors hover:border-brand-400 dark:hover:border-brand-500"
+      className="focus-ring flex flex-col gap-1.5 rounded-card border border-border bg-surface-raised px-5 py-4 transition-all hover:-translate-y-0.5 hover:shadow-float"
     >
-      <span className="text-[11px] font-semibold uppercase tracking-wider text-content-tertiary">{label}</span>
+      <span className="text-xs font-medium text-content-tertiary">{label}</span>
       {isLoading ? (
-        <span className="block h-7 w-20 animate-pulse rounded bg-surface-sunken" aria-hidden="true" />
+        <span
+          className="block h-7 w-20 animate-pulse rounded bg-surface-sunken"
+          aria-hidden="true"
+        />
       ) : (
-        <span className={`font-mono text-2xl font-semibold leading-none ${STAT_VALUE_TONE_CLASSES[tone]}`}>{value}</span>
+        <span
+          className={`font-display text-3xl font-semibold leading-none tracking-tight ${STAT_VALUE_TONE_CLASSES[tone]}`}
+        >
+          {value}
+        </span>
       )}
       <span className="text-xs text-content-tertiary">{caption}</span>
     </Link>
@@ -42,8 +56,8 @@ export function StatPanel({ label, value, caption, to, isLoading, tone = 'neutra
 
 export function InfoPanel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-card border border-border bg-surface-raised p-4">
-      <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-content-tertiary">{title}</h2>
+    <section className="rounded-card border border-border bg-surface-raised p-5">
+      <h2 className="mb-3 text-sm font-semibold tracking-tight text-content-primary">{title}</h2>
       {children}
     </section>
   );
@@ -75,7 +89,7 @@ export function QuickActionsPanel({ actions }: { actions: QuickAction[] }) {
             to={to}
             className="focus-ring flex items-center gap-3 py-2.5 transition-colors first:pt-0 last:pb-0 hover:text-brand-600 dark:hover:text-brand-300"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-300">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-300">
               <Icon className="h-4 w-4" />
             </span>
             <span className="min-w-0">
@@ -94,7 +108,7 @@ export function QuickActionsPanel({ actions }: { actions: QuickAction[] }) {
 export function DashboardHeading({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <div>
-      <h1 className="text-xl font-semibold text-content-primary">{title}</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-content-primary">{title}</h1>
       {subtitle && <p className="mt-0.5 text-sm text-content-secondary">{subtitle}</p>}
     </div>
   );
@@ -117,13 +131,13 @@ export function NoOrganizationSelectedState() {
       <div>
         <p className="text-base font-semibold text-content-primary">No organization selected</p>
         <p className="mx-auto mt-1 max-w-md text-sm text-content-secondary">
-          As a platform administrator you operate across every organization. Create the first one, or switch into an
-          existing one, to manage its records.
+          As a platform administrator you operate across every organization. Create the first one,
+          or switch into an existing one, to manage its records.
         </p>
       </div>
       <Link
         to="/organizations"
-        className="focus-ring inline-flex h-11 items-center justify-center rounded-md bg-brand-600 px-5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-brand-500"
+        className="focus-ring silver-sheen inline-flex h-11 items-center justify-center rounded-full bg-brand-600 px-5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-brand-500"
       >
         Go to Organizations
       </Link>

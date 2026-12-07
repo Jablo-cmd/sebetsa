@@ -64,7 +64,7 @@ export function DataTable<T>({
     <TableScrollContainer>
       <table className="w-full min-w-[640px] text-left text-sm">
         <thead>
-          <tr className="border-b border-border text-xs uppercase tracking-wide text-content-tertiary">
+          <tr className="border-b border-border text-xs font-medium text-content-tertiary">
             {columns.map((column) => (
               <th
                 key={column.key}
@@ -81,10 +81,20 @@ export function DataTable<T>({
             <tr
               key={getRowKey(row)}
               onClick={onRowClick ? () => onRowClick(row) : undefined}
-              className={cn('border-b border-border last:border-0', onRowClick && 'cursor-pointer hover:bg-surface-sunken')}
+              className={cn(
+                'border-b border-border last:border-0',
+                onRowClick && 'cursor-pointer hover:bg-surface-sunken/70',
+              )}
             >
               {columns.map((column) => (
-                <td key={column.key} className={cn('px-4 py-3 text-content-secondary', column.align === 'right' && 'text-right', column.className)}>
+                <td
+                  key={column.key}
+                  className={cn(
+                    'px-4 py-3 text-content-secondary',
+                    column.align === 'right' && 'text-right',
+                    column.className,
+                  )}
+                >
                   {column.render(row)}
                 </td>
               ))}

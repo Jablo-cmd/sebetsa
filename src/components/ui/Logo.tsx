@@ -27,7 +27,7 @@ export function Logo({ variant = 'default', showWordmark = true, className }: Lo
       </svg>
 
       {showWordmark && (
-        <span className={cn('text-lg font-bold tracking-tight', wordmarkClass)}>Sebetsa</span>
+        <span className={cn('font-display text-lg font-semibold tracking-[-0.04em]', wordmarkClass)}>Sebetsa</span>
       )}
     </div>
   );

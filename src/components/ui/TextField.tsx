@@ -11,10 +11,7 @@ export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElemen
 }
 
 export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
-  (
-    { label, error, hint, rightElement, containerClassName, id, required, ...props },
-    ref,
-  ) => {
+  ({ label, error, hint, rightElement, containerClassName, id, required, ...props }, ref) => {
     const generatedId = useId();
     const inputId = id ?? generatedId;
     const hintId = hint ? `${inputId}-hint` : undefined;
@@ -45,20 +42,16 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
             aria-invalid={Boolean(error) || undefined}
             aria-describedby={cn(hintId, errorId) || undefined}
             className={cn(
-              'focus-ring h-11 w-full rounded-md border bg-surface-raised px-3.5 text-sm text-content-primary',
+              'focus-ring h-11 w-full rounded-xl border bg-surface-raised px-4 text-sm text-content-primary shadow-sm',
               'placeholder:text-content-tertiary',
               'transition-colors duration-150',
               rightElement && 'pr-11',
-              error
-                ? 'border-danger-500 focus-visible:ring-danger-500'
-                : 'border-border-strong',
+              error ? 'border-danger-500 focus-visible:ring-danger-500' : 'border-border-strong',
             )}
             {...props}
           />
           {rightElement && (
-            <div className="absolute inset-y-0 right-0 flex items-center pr-2">
-              {rightElement}
-            </div>
+            <div className="absolute inset-y-0 right-0 flex items-center pr-2">{rightElement}</div>
           )}
         </div>
 

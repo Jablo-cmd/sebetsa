@@ -1,4 +1,5 @@
 @import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/sora/wght.css';
 @import '@fontsource/ibm-plex-mono/400.css';
 @import '@fontsource/ibm-plex-mono/500.css';
 
@@ -20,31 +21,31 @@
  * inversion of the light-mode values.
  */
 :root {
-  --brand-50: 247 248 249;
-  --brand-100: 238 240 242;
-  --brand-200: 220 223 227;
-  --brand-300: 190 195 201;
-  --brand-400: 140 147 156;
-  --brand-500: 82 89 98;
-  --brand-600: 55 60 68;
-  --brand-700: 42 46 53;
-  --brand-800: 31 35 40;
-  --brand-900: 22 25 29;
+  --brand-50: 248 248 248;
+  --brand-100: 240 240 240;
+  --brand-200: 223 223 223;
+  --brand-300: 194 194 194;
+  --brand-400: 146 146 146;
+  --brand-500: 88 88 88;
+  --brand-600: 60 60 60;
+  --brand-700: 46 46 46;
+  --brand-800: 35 35 35;
+  --brand-900: 25 25 25;
 
   --surface: 255 255 255;
   --surface-raised: 255 255 255;
-  --surface-sunken: 243 244 246;
+  --surface-sunken: 240 240 240;
 
-  --border: 224 227 231;
-  --border-strong: 196 201 208;
+  --border: 232 232 232;
+  --border-strong: 200 200 200;
 
-  --content-primary: 28 31 36;
+  --content-primary: 31 31 31;
   /* WCAG AA fix (WCAG AA contrast adjustment): the previous value (100 116 139) measured
      4.759:1 against white but only 4.198:1 against --surface-sunken
      (238 241 244) — the body/sidebar-area background many secondary-text
      elements actually sit on — under the 4.5:1 AA floor. This value
      clears both: 5.743:1 vs white, 5.066:1 vs surface-sunken. */
-  --content-secondary: 85 91 100;
+  --content-secondary: 90 90 90;
   /* WCAG AA fix (WCAG AA contrast adjustment): the previous value (148 163 184) measured
      2.56:1 against white — well under the 4.5:1 AA floor for normal text.
      This value clears both backgrounds it's actually used against
@@ -54,7 +55,7 @@
      secondary" and "AA compliant against the darker of the two
      backgrounds" is genuinely narrow at this hue, not a rounding
      artifact of this fix. */
-  --content-tertiary: 95 101 110;
+  --content-tertiary: 100 100 100;
   --content-inverse: 255 255 255;
 
   --danger-50: 254 242 242;
@@ -82,42 +83,42 @@
    * graphite in dark mode. --sidebar-fg is its text/icon colour and
    * --sidebar-active is the highlighted row background inside it.
    */
-  --sidebar: 236 238 241;
-  --sidebar-raised: 226 229 233;
-  --sidebar-active: 213 217 223;
-  --sidebar-border: 208 212 218;
-  --sidebar-fg: 28 31 36;
+  --sidebar: 255 255 255;
+  --sidebar-raised: 243 243 243;
+  --sidebar-active: 60 60 60;
+  --sidebar-border: 232 232 232;
+  --sidebar-fg: 31 31 31;
 
   color-scheme: light;
 }
 
 :root.dark {
-  --brand-50: 240 241 243;
-  --brand-100: 222 225 229;
-  --brand-200: 198 203 210;
-  --brand-300: 176 183 192;
-  --brand-400: 150 157 166;
-  --brand-500: 118 125 135;
-  --brand-600: 92 99 109;
-  --brand-700: 74 80 89;
-  --brand-800: 56 61 69;
-  --brand-900: 40 44 50;
+  --brand-50: 241 241 241;
+  --brand-100: 225 225 225;
+  --brand-200: 202 202 202;
+  --brand-300: 182 182 182;
+  --brand-400: 156 156 156;
+  --brand-500: 124 124 124;
+  --brand-600: 98 98 98;
+  --brand-700: 79 79 79;
+  --brand-800: 61 61 61;
+  --brand-900: 44 44 44;
 
-  --surface: 18 20 23;
-  --surface-raised: 26 29 33;
-  --surface-sunken: 12 13 15;
+  --surface: 20 20 20;
+  --surface-raised: 29 29 29;
+  --surface-sunken: 13 13 13;
 
-  --border: 42 46 52;
-  --border-strong: 62 67 75;
+  --border: 46 46 46;
+  --border-strong: 67 67 67;
 
-  --content-primary: 238 240 242;
-  --content-secondary: 163 169 178;
+  --content-primary: 240 240 240;
+  --content-secondary: 168 168 168;
   /* WCAG AA fix (WCAG AA contrast adjustment): the previous value (100 116 139) measured
      3.62:1 against --surface-raised — under the 4.5:1 AA floor. This value
      measures 4.925:1, while staying below --content-secondary's own
      6.722:1 to preserve the tier hierarchy. */
-  --content-tertiary: 133 139 148;
-  --content-inverse: 20 22 25;
+  --content-tertiary: 138 138 138;
+  --content-inverse: 22 22 22;
 
   --danger-50: 69 10 10;
   --danger-500: 248 113 113;
@@ -129,11 +130,11 @@
   --warning-500: 251 191 36;
   --warning-600: 245 158 11;
 
-  --sidebar: 14 16 19;
-  --sidebar-raised: 24 27 31;
-  --sidebar-active: 38 42 48;
-  --sidebar-border: 36 40 46;
-  --sidebar-fg: 236 238 241;
+  --sidebar: 22 22 22;
+  --sidebar-raised: 33 33 33;
+  --sidebar-active: 98 98 98;
+  --sidebar-border: 40 40 40;
+  --sidebar-fg: 238 238 238;
 
   color-scheme: dark;
 }
@@ -147,10 +148,43 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  /* Display type: Sora gives headings a sharp, geometric edge against the
+     quieter Inter body copy. */
+  h1,
+  h2,
+  h3 {
+    font-family: 'Sora Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.02em;
+    font-feature-settings: 'ss01';
+  }
+  h1 {
+    letter-spacing: -0.035em;
+  }
+
   body {
     @apply bg-surface-sunken text-content-primary antialiased;
+    background-image:
+      radial-gradient(1100px 480px at 85% -10%, rgb(255 255 255 / 0.9), transparent 70%),
+      linear-gradient(180deg, rgb(250 250 250), rgb(234 234 234));
+    background-attachment: fixed;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
+}
+
+@layer components {
+  /* Every card-shaped surface in the app uses rounded-card: give them all the
+     same soft floating treatment (no hard outline, silver hairline + shadow). */
+  .rounded-card {
+    @apply border-border/70 shadow-card dark:shadow-card-dark;
+  }
+  /* Silver sheen used on primary actions and the active nav pill. */
+  .silver-sheen {
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0) 55%);
+  }
+}
+
+:root.dark body {
+  background-image: radial-gradient(1100px 480px at 85% -10%, rgb(44 44 44 / 0.6), transparent 70%);
 }
 
 @layer utilities {

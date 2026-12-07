@@ -26,7 +26,7 @@ export function DashboardHeader({ onMenuClick }: DashboardHeaderProps) {
   const canSwitchTenant = can('tenant.switch');
 
   return (
-    <header className="flex h-[4.5rem] shrink-0 items-center justify-between gap-4 border-b border-border bg-surface-raised px-4 sm:px-6">
+    <header className="flex h-[4.5rem] shrink-0 items-center justify-between gap-4 bg-transparent px-4 sm:px-6">
       <div className="flex min-w-0 items-center gap-3">
         <button
           type="button"
@@ -44,10 +44,10 @@ export function DashboardHeader({ onMenuClick }: DashboardHeaderProps) {
         <div className="hidden h-9 w-px bg-border md:block" />
 
         <div className="min-w-0">
-          <p className="truncate text-lg font-semibold leading-tight text-content-primary">
+          <p className="truncate font-display text-base font-semibold leading-tight tracking-tight text-content-primary">
             {title}
           </p>
-          <p className="truncate font-mono text-xs uppercase tracking-wide text-content-tertiary">
+          <p className="truncate font-mono text-[11px] uppercase tracking-[0.14em] text-content-tertiary">
             {section}
           </p>
         </div>
@@ -62,7 +62,7 @@ export function DashboardHeader({ onMenuClick }: DashboardHeaderProps) {
         {canSwitchTenant && (
           <Link
             to="/organizations"
-            className="focus-ring hidden h-9 shrink-0 items-center rounded-md border border-border-strong px-3 text-xs font-medium text-content-secondary transition-colors hover:bg-surface-sunken hover:text-content-primary sm:flex"
+            className="focus-ring hidden h-9 shrink-0 items-center rounded-full border border-border-strong bg-surface-raised px-4 text-xs font-medium text-content-secondary shadow-sm transition-colors hover:bg-surface-raised hover:text-content-primary sm:flex"
           >
             Switch organization
           </Link>

@@ -55,6 +55,7 @@ export default {
         },
       },
       fontFamily: {
+        display: ['Sora Variable', 'Inter Variable', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         sans: [
           'Inter Variable',
           'ui-sans-serif',
@@ -66,21 +67,17 @@ export default {
           'Arial',
           'sans-serif',
         ],
-        mono: [
-          'IBM Plex Mono',
-          'ui-monospace',
-          'SFMono-Regular',
-          'Menlo',
-          'Consolas',
-          'monospace',
-        ],
+        mono: ['IBM Plex Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
       },
       borderRadius: {
-        card: '0.375rem',
+        card: '1.25rem',
+        md: '0.75rem',
+        lg: '1rem',
       },
       boxShadow: {
-        card: '0 1px 2px 0 rgb(28 31 36 / 0.05), 0 1px 3px 0 rgb(28 31 36 / 0.04)',
-        'card-dark': '0 1px 2px 0 rgb(0 0 0 / 0.35), 0 1px 3px 0 rgb(0 0 0 / 0.4)',
+        card: '0 1px 2px 0 rgb(24 24 24 / 0.04), 0 10px 28px -12px rgb(24 24 24 / 0.12)',
+        float: '0 2px 4px 0 rgb(24 24 24 / 0.04), 0 18px 40px -16px rgb(24 24 24 / 0.18)',
+        'card-dark': '0 1px 2px 0 rgb(0 0 0 / 0.35), 0 10px 28px -12px rgb(0 0 0 / 0.55)',
       },
       keyframes: {
         'spin-smooth': {
