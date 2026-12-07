@@ -164,5 +164,29 @@ async function recordPayment(input: Omit<Payment, 'paidAt'> & { paidAt?: string 
   if (error) throw error;
 }
 
-export const platformService = { getCommandCenter };
+export interface PresenceEntry {
+  organizationId: string;
+  name: string;
+  lastSeenAt: string | null;
+  isOnline: boolean;
+}
+
+/** Which subscribers are using the app right now (company-level only: no users, no activity). */
+async function getPresence(): Promise<PresenceEntry[]> {
+  const { data, error } = await supabase.rpc('platform_presence');
+  if (error) throw error;
+  return data.map((r) => ({
+    organizationId: r.organization_id,
+    name: r.name,
+    lastSeenAt: r.last_seen_at,
+    isOnline: r.is_online,
+  }));
+}
+
+/** Heartbeat from a signed-in organization member: "this organization is active". */
+async function sendHeartbeat(): Promise<void> {
+  await supabase.rpc('record_presence');
+}
+
+export const platformService = { getCommandCenter, getPresence, sendHeartbeat };
 export const platformBilling = { listSubscriptions, saveSubscription, listPaymentsForMonth, recordPayment };

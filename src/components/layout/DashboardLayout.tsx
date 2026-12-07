@@ -4,10 +4,14 @@ import { DashboardHeader } from '@/components/layout/DashboardHeader';
 import { DashboardSidebar } from '@/components/layout/DashboardSidebar';
 import { AppFooter } from '@/components/layout/AppFooter';
 import { CloseIcon } from '@/components/ui/icons';
+import { usePresenceHeartbeat } from '@/features/platform/hooks/usePresenceHeartbeat';
+import { usePermissions } from '@/hooks/usePermissions';
 import { MfaRequiredBanner } from '@/features/mfa/components/MfaRequiredBanner';
 
 export function DashboardLayout() {
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const { can } = usePermissions();
+  usePresenceHeartbeat(!can('platform.view'));
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-surface-sunken">

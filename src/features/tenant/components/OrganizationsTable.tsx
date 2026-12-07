@@ -1,5 +1,6 @@
 import { cn } from '@/lib/cn';
-import type { Subscription } from '@/features/platform/services/platformService';
+import { OnlineBadge } from '@/features/platform/components/OnlineBadge';
+import type { PresenceEntry, Subscription } from '@/features/platform/services/platformService';
 import type { Organization } from '@/types/organization.types';
 
 export interface OrganizationsTableProps {
@@ -8,6 +9,7 @@ export interface OrganizationsTableProps {
   onEditBilling?: (organization: Organization) => void;
   onRecordPayment?: (organization: Organization) => void;
   paidOrganizationIds?: Set<string>;
+  presence?: PresenceEntry[];
 }
 
 const STATUS_CLASSES: Record<Organization['status'], string> = {
@@ -23,6 +25,7 @@ export function OrganizationsTable({
   onEditBilling,
   onRecordPayment,
   paidOrganizationIds = new Set<string>(),
+  presence,
 }: OrganizationsTableProps) {
   if (organizations.length === 0) {
     return (
@@ -46,6 +49,11 @@ export function OrganizationsTable({
             <th scope="col" className="px-4 py-3 font-medium">
               Status
             </th>
+            {presence && (
+              <th scope="col" className="px-4 py-3 font-medium">
+                Activity
+              </th>
+            )}
             <th scope="col" className="px-4 py-3 font-medium">
               Subscribed
             </th>
@@ -75,6 +83,14 @@ export function OrganizationsTable({
                 <td className={cn('px-4 py-3 capitalize', STATUS_CLASSES[organization.status])}>
                   {organization.status}
                 </td>
+                {presence && (
+                  <td className="px-4 py-3">
+                    {(() => {
+                      const p = presence.find((x) => x.organizationId === organization.id);
+                      return <OnlineBadge online={p?.isOnline ?? false} lastSeenAt={p?.lastSeenAt} />;
+                    })()}
+                  </td>
+                )}
                 <td className="px-4 py-3 text-content-secondary">
                   {new Date(organization.createdAt).toLocaleDateString()}
                 </td>

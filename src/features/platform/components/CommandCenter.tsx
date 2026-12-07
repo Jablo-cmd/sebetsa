@@ -4,6 +4,8 @@ import { ErrorAlert } from '@/components/ui/ErrorAlert';
 import { StatPanel, InfoPanel, EmptyPanelMessage } from '@/features/dashboard/components/DashboardPrimitives';
 import { platformService } from '@/features/platform/services/platformService';
 import type { CommandCenter as CommandCenterData } from '@/features/platform/services/platformService';
+import { OnlineBadge } from '@/features/platform/components/OnlineBadge';
+import { usePresence } from '@/features/platform/hooks/usePresence';
 import { getDbErrorMessage } from '@/lib/dbErrors';
 
 function money(amount: number, currency: string): string {
@@ -39,6 +41,8 @@ export function CommandCenter() {
     };
   }, []);
 
+  const presence = usePresence();
+  const online = presence.filter((p) => p.isOnline);
   const loading = !data && !error;
   const trendMax = Math.max(1, ...(data?.trend.flatMap((t) => [t.newSubscribers, t.paidCompanies]) ?? [1]));
 
@@ -59,6 +63,21 @@ export function CommandCenter() {
         <StatPanel label="Not yet paid" value={data?.billing.unpaidThisMonth} caption="This month's subscription" to="/organizations" isLoading={loading} />
         <StatPanel label="On trial" value={data?.billing.trialing} caption={`${data?.billing.pastDue ?? 0} past due`} to="/organizations" isLoading={loading} />
       </div>
+
+      <InfoPanel title={`Using the platform right now (${online.length})`}>
+        {online.length > 0 ? (
+          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {online.map((p) => (
+              <li key={p.organizationId} className="flex items-center justify-between gap-3 rounded-xl bg-surface-sunken px-3.5 py-2.5">
+                <span className="min-w-0 truncate text-sm font-medium text-content-primary">{p.name}</span>
+                <OnlineBadge online />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyPanelMessage message="No company is using the platform at the moment." />
+        )}
+      </InfoPanel>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">

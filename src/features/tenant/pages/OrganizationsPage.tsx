@@ -5,6 +5,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { LoadingBlock } from '@/components/ui/LoadingBlock';
 import { useTenant } from '@/features/tenant/context/tenantContext';
 import { OrganizationsTable } from '@/features/tenant/components/OrganizationsTable';
+import { usePresence } from '@/features/platform/hooks/usePresence';
 import { PaymentModal } from '@/features/platform/components/PaymentModal';
 import { BillingModal } from '@/features/platform/components/BillingModal';
 import { currentPeriodMonth, platformBilling } from '@/features/platform/services/platformService';
@@ -21,6 +22,7 @@ import { CreateOrganizationModal } from '@/features/tenant/components/CreateOrga
 export function OrganizationsPage() {
   const { availableOrganizations, availableOrganizationsLoading } = useTenant();
 
+  const presence = usePresence();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
   const [billingFor, setBillingFor] = useState<Organization | null>(null);
@@ -62,6 +64,7 @@ export function OrganizationsPage() {
           onEditBilling={setBillingFor}
           onRecordPayment={setPaymentFor}
           paidOrganizationIds={paidIds}
+          presence={presence}
         />
       )}
 

@@ -1762,6 +1762,21 @@ export type Database = {
           },
         ]
       }
+      organization_presence: {
+        Row: {
+          last_seen_at: string
+          organization_id: string
+        }
+        Insert: {
+          last_seen_at?: string
+          organization_id: string
+        }
+        Update: {
+          last_seen_at?: string
+          organization_id?: string
+        }
+        Relationships: []
+      }
       subscription_payments: {
         Row: {
           amount: number
@@ -3604,6 +3619,19 @@ export type Database = {
           contracts_expiring_count: number
           qualifications_expiring_count: number
           trainings_completed_count: number
+        }[]
+      }
+      record_presence: {
+        Args: Record<string, never>
+        Returns: undefined
+      }
+      platform_presence: {
+        Args: Record<string, never>
+        Returns: {
+          organization_id: string
+          name: string
+          last_seen_at: string | null
+          is_online: boolean
         }[]
       }
       platform_command_center: {
