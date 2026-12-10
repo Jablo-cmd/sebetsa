@@ -145,6 +145,42 @@ begin
     (ta, 'SCOPE-TEST-2', s_a2, 'near_miss', 'low', now(), 'Incident at A2', u_adm_a),
     (tb, 'SCOPE-TEST-3', s_b1, 'near_miss', 'low', now(), 'Incident at B1', u_adm_b);
 
+  ---------------------------------------------------------------- phase 2 fixtures
+    insert into public.assets (id, tenant_id, site_id, asset_number, name, category) values
+      ('a0000000-0000-0000-0000-000000000601', ta, s_a1, 'AS-A1', 'Asset A1', 'tool'),
+      ('a0000000-0000-0000-0000-000000000602', ta, s_a2, 'AS-A2', 'Asset A2', 'tool'),
+      ('b0000000-0000-0000-0000-000000000601', tb, s_b1, 'AS-B1', 'Asset B1', 'tool');
+    insert into public.inventory_items (id, tenant_id, sku, name, category) values
+      ('a0000000-0000-0000-0000-000000000611', ta, 'SKU1', 'Item', 'consumable');
+    insert into public.inventory_movements (tenant_id, item_id, site_id, movement_type, quantity) values
+      (ta, 'a0000000-0000-0000-0000-000000000611', s_a1, 'receipt', 5),
+      (ta, 'a0000000-0000-0000-0000-000000000611', s_a2, 'receipt', 5);
+    insert into public.procurement_requests (id, tenant_id, site_id, requested_by, item_description, quantity) values
+      ('a0000000-0000-0000-0000-000000000621', ta, s_a1, u_adm_a, 'Req at A1', 1),
+      ('a0000000-0000-0000-0000-000000000622', ta, s_a2, u_adm_a, 'Req at A2', 1);
+    insert into public.compliance_requirements (id, tenant_id, name, category, applies_to_scope) values
+      ('a0000000-0000-0000-0000-000000000631', ta, 'Req', 'safety', 'site');
+    insert into public.compliance_records (id, tenant_id, requirement_id, site_id) values
+      ('a0000000-0000-0000-0000-000000000632', ta, 'a0000000-0000-0000-0000-000000000631', s_a1),
+      ('a0000000-0000-0000-0000-000000000633', ta, 'a0000000-0000-0000-0000-000000000631', s_a2);
+    insert into public.contracts (id, tenant_id, client_id, contract_number, start_date) values
+      ('a0000000-0000-0000-0000-000000000641', ta, c1, 'CT-1', current_date),
+      ('a0000000-0000-0000-0000-000000000642', ta, c2, 'CT-2', current_date);
+    insert into public.contract_sites (tenant_id, contract_id, site_id) values
+      (ta, 'a0000000-0000-0000-0000-000000000641', s_a1), (ta, 'a0000000-0000-0000-0000-000000000642', s_a2);
+    insert into public.sla_definitions (id, tenant_id, contract_id, site_id, name, metric_type, target_value, threshold_operator) values
+      ('a0000000-0000-0000-0000-000000000651', ta, 'a0000000-0000-0000-0000-000000000641', s_a1, 'SLA1', 'task_completion_rate', 90, 'gte'),
+      ('a0000000-0000-0000-0000-000000000652', ta, 'a0000000-0000-0000-0000-000000000642', s_a2, 'SLA2', 'task_completion_rate', 90, 'gte');
+    insert into public.client_contacts (tenant_id, client_id, name) values (ta, c1, 'Contact 1'), (ta, c2, 'Contact 2');
+    insert into public.teams (id, tenant_id, site_id, name) values
+      ('a0000000-0000-0000-0000-000000000661', ta, s_a1, 'Team A1'), ('a0000000-0000-0000-0000-000000000662', ta, s_a2, 'Team A2');
+    insert into public.team_members (tenant_id, team_id, employee_id) values
+      (ta, 'a0000000-0000-0000-0000-000000000661', e_emp_a1), (ta, 'a0000000-0000-0000-0000-000000000662', e_emp_a2);
+    insert into public.task_templates (tenant_id, site_id, title) values (ta, s_a1, 'Tpl A1'), (ta, s_a2, 'Tpl A2');
+    insert into public.leave_requests (id, tenant_id, employee_id, leave_type_id, start_date, end_date) values
+      ('a0000000-0000-0000-0000-000000000681', ta, e_emp_a1, (select id from public.leave_types where tenant_id = ta order by name limit 1), current_date + 30, current_date + 31),
+      ('a0000000-0000-0000-0000-000000000682', ta, e_emp_a2, (select id from public.leave_types where tenant_id = ta order by name limit 1), current_date + 30, current_date + 31);
+
   ---------------------------------------------------------------- checks
   for u in select * from (values
     -- category, name, actor, role, sql, dml, expectation
@@ -211,7 +247,65 @@ begin
     ('privacy','employee reads own shifts (control)',         u_emp_a1,'employee',$q$select 1 from public.shifts where employee_id='a0000000-0000-0000-0000-000000000404'$q$,false,'rows>0'),
     ('privacy','employee reads own assigned task (control)',  u_emp_a1,'employee',$q$select 1 from public.tasks where assignee_id='a0000000-0000-0000-0000-000000000404'$q$,false,'rows>0'),
     ('privacy','employee reads own site (control)',           u_emp_a1,'employee',$q$select 1 from public.sites where id='a0000000-0000-0000-0000-000000000301'$q$,false,'rows>0'),
-    ('privacy','employee reads a site they are not assigned to',u_emp_a1,'employee',$q$select 1 from public.sites where id='a0000000-0000-0000-0000-000000000302'$q$,false,'zero')
+    ('privacy','employee reads a site they are not assigned to',u_emp_a1,'employee',$q$select 1 from public.sites where id='a0000000-0000-0000-0000-000000000302'$q$,false,'zero'),
+    -- ===== phase 2 =====
+    ('site','p2 site manager reads asset at other site',u_sm_a1,'site_manager',$q$select 1 from public.assets where id='a0000000-0000-0000-0000-000000000602'$q$,false,'zero'),
+    ('site','p2 site manager reads own site asset (control)',u_sm_a1,'site_manager',$q$select 1 from public.assets where id='a0000000-0000-0000-0000-000000000601'$q$,false,'rows>0'),
+    ('site','p2 site manager updates asset at other site',u_sm_a1,'site_manager',$q$update public.assets set name='x' where id='a0000000-0000-0000-0000-000000000602'$q$,true,'zero'),
+    ('site','p2 site manager transitions asset at other site (RPC)',u_sm_a1,'site_manager',$q$select public.transition_asset_status('a0000000-0000-0000-0000-000000000602','in_maintenance')$q$,false,'denied'),
+    ('site','p2 site manager reads other-site inventory movements',u_sm_a1,'site_manager',$q$select 1 from public.inventory_movements where site_id='a0000000-0000-0000-0000-000000000302'$q$,false,'zero'),
+    ('site','p2 site manager reads own-site inventory movements (control)',u_sm_a1,'site_manager',$q$select 1 from public.inventory_movements where site_id='a0000000-0000-0000-0000-000000000301'$q$,false,'rows>0'),
+    ('site','p2 site manager records stock movement at other site (RPC)',u_sm_a1,'site_manager',$q$select public.record_inventory_movement('a0000000-0000-0000-0000-000000000611','a0000000-0000-0000-0000-000000000302','receipt',1,'x',false)$q$,false,'denied'),
+    ('site','p2 site manager reads other-site procurement',u_sm_a1,'site_manager',$q$select 1 from public.procurement_requests where id='a0000000-0000-0000-0000-000000000622'$q$,false,'zero'),
+    ('site','p2 site manager decides other-site procurement (RPC)',u_sm_a1,'site_manager',$q$select public.decide_procurement_request('a0000000-0000-0000-0000-000000000622',true,null)$q$,false,'denied'),
+    ('site','p2 site manager reads other-site compliance record',u_sm_a1,'site_manager',$q$select 1 from public.compliance_records where id='a0000000-0000-0000-0000-000000000633'$q$,false,'zero'),
+    ('site','p2 site manager reads own-site compliance record (control)',u_sm_a1,'site_manager',$q$select 1 from public.compliance_records where id='a0000000-0000-0000-0000-000000000632'$q$,false,'rows>0'),
+    ('site','p2 site manager verifies other-site compliance (RPC)',u_sm_a1,'site_manager',$q$select public.verify_compliance_record('a0000000-0000-0000-0000-000000000633',true)$q$,false,'denied'),
+    ('site','p2 site manager reads other-site task template',u_sm_a1,'site_manager',$q$select 1 from public.task_templates where site_id='a0000000-0000-0000-0000-000000000302'$q$,false,'zero'),
+    ('site','p2 site manager reads own-site task template (control)',u_sm_a1,'site_manager',$q$select 1 from public.task_templates where site_id='a0000000-0000-0000-0000-000000000301'$q$,false,'rows>0'),
+    ('site','p2 site manager reads other-site team',u_sm_a1,'site_manager',$q$select 1 from public.teams where id='a0000000-0000-0000-0000-000000000662'$q$,false,'zero'),
+    ('site','p2 site manager reads other-site team members',u_sm_a1,'site_manager',$q$select 1 from public.team_members where team_id='a0000000-0000-0000-0000-000000000662'$q$,false,'zero'),
+    ('site','p2 site manager reads own-site team (control)',u_sm_a1,'site_manager',$q$select 1 from public.teams where id='a0000000-0000-0000-0000-000000000661'$q$,false,'rows>0'),
+    ('site','p2 site manager reads other-site contract',u_sm_a1,'site_manager',$q$select 1 from public.contracts where id='a0000000-0000-0000-0000-000000000642'$q$,false,'zero'),
+    ('site','p2 site manager reads own-site contract (control)',u_sm_a1,'site_manager',$q$select 1 from public.contracts where id='a0000000-0000-0000-0000-000000000641'$q$,false,'rows>0'),
+    ('site','p2 site manager reads other-site SLA',u_sm_a1,'site_manager',$q$select 1 from public.sla_definitions where id='a0000000-0000-0000-0000-000000000652'$q$,false,'zero'),
+    ('site','p2 site manager computes other-site SLA (RPC)',u_sm_a1,'site_manager',$q$select public.compute_sla_measurement('a0000000-0000-0000-0000-000000000652', current_date-30, current_date)$q$,false,'denied'),
+    ('site','p2 site manager reads client contacts',u_sm_a1,'site_manager',$q$select 1 from public.client_contacts$q$,false,'zero'),
+    ('site','p2 site manager reads contract documents',u_sm_a1,'site_manager',$q$select 1 from public.contract_documents$q$,false,'zero'),
+    ('site','p2 site manager syncs expired compliance tenant-wide (RPC)',u_sm_a1,'site_manager',$q$select public.sync_expired_compliance_records('a0000000-0000-0000-0000-0000000000a1')$q$,false,'denied'),
+    ('site','p2 site manager reads leave of person at other site',u_sm_a1,'site_manager',$q$select 1 from public.leave_requests where id='a0000000-0000-0000-0000-000000000682'$q$,false,'zero'),
+    ('site','p2 site manager reads leave of person at own site (control)',u_sm_a1,'site_manager',$q$select 1 from public.leave_requests where id='a0000000-0000-0000-0000-000000000681'$q$,false,'rows>0'),
+    ('site','p2 supervisor reads other-site asset',u_sup_a1,'supervisor',$q$select 1 from public.assets where id='a0000000-0000-0000-0000-000000000602'$q$,false,'zero'),
+    ('region','p2 regional manager reads asset in other region',u_rm_a,'regional_manager',$q$select 1 from public.assets where id='a0000000-0000-0000-0000-000000000602'$q$,false,'zero'),
+    ('region','p2 regional manager reads own region asset (control)',u_rm_a,'regional_manager',$q$select 1 from public.assets where id='a0000000-0000-0000-0000-000000000601'$q$,false,'rows>0'),
+    ('region','p2 regional manager reads other-region contract',u_rm_a,'regional_manager',$q$select 1 from public.contracts where id='a0000000-0000-0000-0000-000000000642'$q$,false,'zero'),
+    ('region','p2 regional manager reads other-region leave',u_rm_a,'regional_manager',$q$select 1 from public.leave_requests where id='a0000000-0000-0000-0000-000000000682'$q$,false,'zero'),
+    ('region','p2 regional manager approves other-region leave (RPC)',u_rm_a,'regional_manager',$q$select public.approve_leave_request('a0000000-0000-0000-0000-000000000682')$q$,false,'denied'),
+    ('region','p2 regional manager reads own-region leave (control)',u_rm_a,'regional_manager',$q$select 1 from public.leave_requests where id='a0000000-0000-0000-0000-000000000681'$q$,false,'rows>0'),
+    ('client','p2 client user reads assets',u_cli_a,'client_user',$q$select 1 from public.assets$q$,false,'zero'),
+    ('client','p2 client user reads procurement',u_cli_a,'client_user',$q$select 1 from public.procurement_requests$q$,false,'zero'),
+    ('client','p2 client user reads own client contract (control)',u_cli_a,'client_user',$q$select 1 from public.contracts where id='a0000000-0000-0000-0000-000000000641'$q$,false,'rows>0'),
+    ('client','p2 client user reads other client contract',u_cli_a,'client_user',$q$select 1 from public.contracts where id='a0000000-0000-0000-0000-000000000642'$q$,false,'zero'),
+    ('client','p2 client user reads own client contacts (control)',u_cli_a,'client_user',$q$select 1 from public.client_contacts where name='Contact 1'$q$,false,'rows>0'),
+    ('client','p2 client user reads other client contacts',u_cli_a,'client_user',$q$select 1 from public.client_contacts where name='Contact 2'$q$,false,'zero'),
+    ('client','p2 client user reads own client SLA (control)',u_cli_a,'client_user',$q$select 1 from public.sla_definitions where id='a0000000-0000-0000-0000-000000000651'$q$,false,'rows>0'),
+    ('client','p2 client user reads leave',u_cli_a,'client_user',$q$select 1 from public.leave_requests$q$,false,'zero'),
+    ('privacy','p2 employee reads assets',u_emp_a1,'employee',$q$select 1 from public.assets$q$,false,'zero'),
+    ('privacy','p2 employee reads contracts',u_emp_a1,'employee',$q$select 1 from public.contracts$q$,false,'zero'),
+    ('privacy','p2 employee reads other teams',u_emp_a1,'employee',$q$select 1 from public.teams where id='a0000000-0000-0000-0000-000000000662'$q$,false,'zero'),
+    ('privacy','p2 employee reads own team (control)',u_emp_a1,'employee',$q$select 1 from public.teams where id='a0000000-0000-0000-0000-000000000661'$q$,false,'rows>0'),
+    ('privacy','p2 employee reads colleague leave',u_emp_a1,'employee',$q$select 1 from public.leave_requests where id='a0000000-0000-0000-0000-000000000682'$q$,false,'zero'),
+    ('privacy','p2 employee reads own leave (control)',u_emp_a1,'employee',$q$select 1 from public.leave_requests where id='a0000000-0000-0000-0000-000000000681'$q$,false,'rows>0'),
+    ('privacy','p2 employee approves own leave (RPC)',u_emp_a1,'employee',$q$select public.approve_leave_request('a0000000-0000-0000-0000-000000000681')$q$,false,'denied'),
+    ('tenant','p2 B admin reads tenant A assets',u_adm_b,'organization_administrator',$q$select 1 from public.assets where tenant_id='a0000000-0000-0000-0000-0000000000a1'$q$,false,'zero'),
+    ('tenant','p2 B admin reads tenant A contracts',u_adm_b,'organization_administrator',$q$select 1 from public.contracts where tenant_id='a0000000-0000-0000-0000-0000000000a1'$q$,false,'zero'),
+    ('tenant','p2 B admin reads tenant A leave',u_adm_b,'organization_administrator',$q$select 1 from public.leave_requests where tenant_id='a0000000-0000-0000-0000-0000000000a1'$q$,false,'zero'),
+    ('tenant','p2 B admin reads site of tenant A asset via helper',u_adm_b,'organization_administrator',$q$select 1 where public.asset_site('a0000000-0000-0000-0000-000000000601') is not null$q$,false,'zero'),
+    ('tenant','p2 B admin approves tenant A leave (RPC)',u_adm_b,'organization_administrator',$q$select public.approve_leave_request('a0000000-0000-0000-0000-000000000681')$q$,false,'denied'),
+    ('site','p2 org admin reads all assets (control)',u_adm_a,'organization_administrator',$q$select 1 from public.assets where id='a0000000-0000-0000-0000-000000000602'$q$,false,'rows>0'),
+    ('site','p2 org admin reads all contracts (control)',u_adm_a,'organization_administrator',$q$select 1 from public.contracts where id='a0000000-0000-0000-0000-000000000642'$q$,false,'rows>0'),
+    ('site','p2 org admin reads all leave (control)',u_adm_a,'organization_administrator',$q$select 1 from public.leave_requests where id='a0000000-0000-0000-0000-000000000682'$q$,false,'rows>0'),
+    ('site','p2 org admin reads client contacts (control)',u_adm_a,'organization_administrator',$q$select 1 from public.client_contacts$q$,false,'rows>0')
   ) v(cat, name, actor, role, q, dml, expect)
   loop
     -- Each check runs against the original fixtures: probes that succeed in
