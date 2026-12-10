@@ -1777,6 +1777,17 @@ export type Database = {
         }
         Relationships: []
       }
+      privacy_notice_acceptances: {
+        Row: {
+          id: string
+          profile_id: string
+          notice_version: string
+          accepted_at: string
+        }
+        Insert: Record<string, never>
+        Update: Record<string, never>
+        Relationships: []
+      }
       subscription_invoices: {
         Row: {
           id: string
@@ -3433,6 +3444,10 @@ export type Database = {
       }
     }
     Functions: {
+      accept_privacy_notice: {
+        Args: { p_version: string }
+        Returns: undefined
+      }
       admin_notification_delivery_status: {
         Args: { p_status?: string | null; p_limit?: number }
         Returns: {

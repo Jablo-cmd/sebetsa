@@ -174,6 +174,10 @@ const NotificationSettingsPage = named(
   () => import('@/features/notifications/pages/NotificationSettingsPage'),
   'NotificationSettingsPage',
 );
+const PrivacyNoticePage = named(
+  () => import('@/features/privacy/pages/PrivacyNoticePage'),
+  'PrivacyNoticePage',
+);
 const DeliveryStatusPage = named(
   () => import('@/features/notifications/pages/DeliveryStatusPage'),
   'DeliveryStatusPage',
@@ -242,6 +246,7 @@ export function AppRoutes() {
                 <Route path="/employees/:id" element={<EmployeeProfilePage />} />
               </Route>
 
+              <Route path="/privacy-notice" element={<PrivacyNoticePage />} />
               <Route element={<RequirePermission permission="organization.manage" />}>
                 <Route path="/notifications/delivery" element={<DeliveryStatusPage />} />
               </Route>

@@ -1,9 +1,39 @@
+import { useEffect, useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '@/features/auth/context/authContext';
 import { FullScreenSpinner } from '@/components/ui/FullScreenSpinner';
+import { PRIVACY_NOTICE_PATH, PRIVACY_NOTICE_VERSION, privacyAcknowledgementRequired } from '@/features/privacy/utils/privacyNotice';
+import { privacyNoticeService } from '@/features/privacy/services/privacyNoticeService';
 import { MFA_ENROLLMENT_PATH, mfaEnrollmentRequired } from '@/features/rbac/constants/mfaRequiredRoles';
 
 const ENFORCE_MFA = import.meta.env.VITE_ENFORCE_MFA === 'true';
+const REQUIRE_PRIVACY_ACK = import.meta.env.VITE_REQUIRE_PRIVACY_ACK === 'true';
+
+/** Sends a user who has not acknowledged the current notice to it. Fails open on any lookup error. */
+function PrivacyGate() {
+  const location = useLocation();
+  const [accepted, setAccepted] = useState<boolean | null | 'unknown'>(null);
+  const onNoticePage = location.pathname === PRIVACY_NOTICE_PATH;
+
+  useEffect(() => {
+    let cancelled = false;
+    privacyNoticeService
+      .hasAccepted(PRIVACY_NOTICE_VERSION)
+      .then((v) => !cancelled && setAccepted(v))
+      .catch(() => !cancelled && setAccepted('unknown'));
+    return () => {
+      cancelled = true;
+    };
+    // Re-check after navigating away from the notice page (where it was just accepted).
+  }, [onNoticePage]);
+
+  // Arriving straight from accepting the notice: trust that, don't bounce back on a stale lookup.
+  const justAccepted = (location.state as { privacyAccepted?: boolean } | null)?.privacyAccepted === true;
+  if (!justAccepted && privacyAcknowledgementRequired({ enforce: true, accepted, pathname: location.pathname })) {
+    return <Navigate to={PRIVACY_NOTICE_PATH} replace />;
+  }
+  return REQUIRE_PRIVACY_ACK ? <PrivacyGate /> : <Outlet />;
+}
 
 /** Gate for routes that require a signed-in, email-verified user who has completed any pending MFA step-up challenge. */
 export function ProtectedRoute() {
@@ -51,5 +81,5 @@ export function ProtectedRoute() {
     return <Navigate to={`${MFA_ENROLLMENT_PATH}#mfa-security`} replace />;
   }
 
-  return <Outlet />;
+  return REQUIRE_PRIVACY_ACK ? <PrivacyGate /> : <Outlet />;
 }
