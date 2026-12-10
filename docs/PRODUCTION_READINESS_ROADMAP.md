@@ -141,3 +141,8 @@ These need dashboard access or a production decision. Everything else proceeds w
 - Migration `20261210180000_site_scope_incident_procurement_rpcs.sql` (applied live): `report_incident` and `submit_procurement_request` now refuse a site outside the caller's scope (org-wide roles and platform admin exempt; omitting the site is still allowed). Grants unchanged (anon none, authenticated execute), verified live.
 - Evidence: new suite `live_site_scope_rpcs.sql` 8/8; legacy compliance and procurement suites still pass; full harness green.
 - Behaviour change to note: an employee covering a site they are not assigned to must omit the site or be assigned first. HR users are also not exempt.
+
+### Release log: auth, users and tenant unit tests
+- Added 15 tests: auth error mapping, `toAuthenticatedUser` (role and tenant read from `app_metadata` only, never `user_metadata`; unknown roles rejected), login/forgot/reset schemas, role-assignment permissions, create-user and organisation schemas.
+- Fixed leftover wrong-product wording (principal/teacher/school owner) in `userPermissions.ts` comments.
+- Still without tests: tasks, compliance and platform services (they are thin Supabase wrappers; meaningful coverage needs a real backend, so they belong in the staging acceptance run rather than mocks).
