@@ -177,6 +177,18 @@ Deno.test('one failing row does not block the rest of the batch', async () => {
   assertEquals(calls.sent.map((s) => s.id), ['b']);
 });
 
+Deno.test('email carries a settings link only when APP_URL is configured', async () => {
+  const withUrl = setup({ rows: [row()], config: { appUrl: 'https://app.example.test/' } });
+  await withUrl.call();
+  assertEquals(JSON.parse(withUrl.calls.fetched[0].body).text.includes('https://app.example.test/notifications/settings'), true);
+  const without = setup({ rows: [row()] });
+  await without.call();
+  assertEquals(JSON.parse(without.calls.fetched[0].body).text.includes('notifications/settings'), false);
+  const sms = setup({ rows: [row({ channel: 'sms', destination: '+2711' })], config: { appUrl: 'https://app.example.test' } });
+  await sms.call();
+  assertEquals(sms.calls.fetched[0].body.includes('settings'), false);
+});
+
 Deno.test('helpers', () => {
   assertEquals(secretsMatch('abc', 'abc'), true);
   assertEquals(secretsMatch('abd', 'abc'), false);

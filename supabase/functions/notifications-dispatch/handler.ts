@@ -32,6 +32,8 @@ export interface DispatchConfig {
   twilioAuthToken: string;
   twilioSmsFrom: string;
   twilioWhatsappFrom: string;
+  /** Public app URL (no trailing slash). When set, emails carry a link to the notification settings. */
+  appUrl?: string;
 }
 
 /** The only database operations the dispatcher needs. Every write is guarded by the worker id (the lease). */
@@ -124,7 +126,11 @@ async function deliver(deps: Deps, row: DeliveryRow, notification: NotificationR
   const text = `${notification.body}${notification.link_path ? `\n\n${notification.link_path}` : ''}`;
   const { config } = deps;
 
-  if (row.channel === 'email') return await sendEmail(deps, to, notification.title, text);
+  if (row.channel === 'email') {
+    const base = (config.appUrl ?? '').replace(/\/+$/, '');
+    const footer = base ? `\n\n--\nChange or stop these emails: ${base}/notifications/settings` : '';
+    return await sendEmail(deps, to, notification.title, `${text}${footer}`);
+  }
   if (row.channel === 'sms') return await sendTwilio(deps, config.twilioSmsFrom, to, `${notification.title}\n${text}`);
   return await sendTwilio(deps, `whatsapp:${config.twilioWhatsappFrom}`, `whatsapp:${to}`, `${notification.title}\n${text}`);
 }

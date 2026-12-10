@@ -58,8 +58,8 @@ These need dashboard access or a production decision. Everything else proceeds w
 
 - [x] Deno behavioural tests for dispatch, retry, backoff, dead letter, auth, unconfigured channel (16 tests, run in CI). Dispatcher refactored to an injectable handler; permanent 4xx provider errors now dead-letter immediately (behaviour change). Status: In review
 - [x] Enqueue path: before this, NOTHING inserted into `notification_deliveries`, so external delivery could not happen even with secrets set. Migration `20261210140000` adds an after-insert trigger honouring opt-in preferences (default off), profile destinations, quiet hours in the org timezone (deferred, not dropped), idempotent per (notification, channel). `live_notification_enqueue.sql` 9/9 on the local harness. NOT applied live. Status: In review
-- [ ] Unsubscribe/consent record UI (preferences table exists; no settings screen verified)
-- [ ] Admin delivery-status view
+- [x] Notification settings: CORRECTION - the settings page already existed (my earlier note that none was verified was wrong). Added: wrong-product wording fixed, per-channel destination hints and a warning when no phone/email is on the profile (3 unit tests), consent text, append-only `notification_consent_log` written by trigger (`live_consent_log.sql`, 12 checks), email footer link to the settings page when `APP_URL` is set (Deno test). Status: In review
+- [ ] Admin delivery-status view (not built)
 - [ ] O-4 and a sandbox provider run
 
 ## Phase 6 — Reliability and recovery (F-04, F-05)
@@ -118,3 +118,6 @@ These need dashboard access or a production decision. Everything else proceeds w
 
 - 2026-12-10: migrations `attendance_one_record_per_shift`, `subscription_billing_ledger` and `notification_delivery_enqueue` applied to live after read-only pre-checks (0 duplicate attendance pairs; no ledger objects; 0 users opted in). Post-check: 1 invoice, 1 transaction, status paid / balance 0, legacy payment retained, unique attendance index present. CI green on b7e584c (all 7 checks incl. Release gate); fast-forwarded to `main` at the user's instruction, triggering a Vercel production deploy.
 - Not deployed: the refactored `notifications-dispatch` Edge Function (the live one is the earlier version; no secrets set, nothing sends).
+
+- 2026-12-10 (later): dispatcher v2 deployed (boots; 401/405 verified; no secrets). Dependencies upgraded one at a time, each with typecheck (tsc -b), lint, 197 unit tests, build and 68/68 browser tests, then CI green on main: vite 8 / vitest 5 / plugin-react 6, react-router 7, zod 4 + resolvers 7, supabase-js 2.120. `npm audit`: 24 -> 0. NOTE: my earlier ad-hoc `npx tsc --noEmit` did not check the app (project references); the real check is `npm run typecheck`. Not verified: supabase-js 2.120 and zod 4 against the real backend (auth/realtime/forms) - e2e uses a dummy Supabase URL.
+- Migration `notification_consent_log` applied to live. The `APP_URL` secret/redeploy of the dispatcher for the email footer is pending (owner sets APP_URL).

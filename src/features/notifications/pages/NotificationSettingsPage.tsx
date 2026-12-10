@@ -7,14 +7,36 @@ import { ErrorAlert } from '@/components/ui/ErrorAlert';
 import { LoadingBlock } from '@/components/ui/LoadingBlock';
 import { useToast } from '@/components/ui/toast/useToast';
 import { useAuth } from '@/features/auth/context/authContext';
+import { useProfile } from '@/features/profile/context/profileContext';
+import { channelDestinationHint } from '@/features/notifications/utils/channelDestination';
 import {
   notificationPreferenceService,
   type NotificationPreferences,
 } from '@/features/notifications/services/notificationPreferenceService';
 import { getDbErrorMessage } from '@/lib/dbErrors';
 
+function ChannelHint({
+  channel,
+  enabled,
+  contact,
+}: {
+  channel: 'email' | 'sms' | 'whatsapp';
+  enabled: boolean;
+  contact: { email: string | null; phone: string | null };
+}) {
+  const hint = channelDestinationHint(channel, contact);
+  const warn = enabled && hint.destination === null;
+  return (
+    <p className={`-mt-1 ml-7 text-xs ${warn ? 'text-warning-600 dark:text-warning-500' : 'text-content-tertiary'}`}>
+      {hint.message}
+    </p>
+  );
+}
+
 export function NotificationSettingsPage() {
   const { user } = useAuth();
+  const { profile } = useProfile();
+  const contact = { email: profile?.email ?? user?.email ?? null, phone: profile?.phone ?? null };
   const { showToast } = useToast();
   const [prefs, setPrefs] = useState<NotificationPreferences | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -74,19 +96,23 @@ export function NotificationSettingsPage() {
               checked={prefs.emailEnabled}
               onChange={(e) => setPrefs({ ...prefs, emailEnabled: e.target.checked })}
             />
+            <ChannelHint channel="email" enabled={prefs.emailEnabled} contact={contact} />
             <Checkbox
               label="SMS"
               checked={prefs.smsEnabled}
               onChange={(e) => setPrefs({ ...prefs, smsEnabled: e.target.checked })}
             />
+            <ChannelHint channel="sms" enabled={prefs.smsEnabled} contact={contact} />
             <Checkbox
               label="WhatsApp"
               checked={prefs.whatsappEnabled}
               onChange={(e) => setPrefs({ ...prefs, whatsappEnabled: e.target.checked })}
             />
+            <ChannelHint channel="whatsapp" enabled={prefs.whatsappEnabled} contact={contact} />
             <p className="text-xs text-content-tertiary">
-              A channel only delivers if your school has enabled it and a delivery provider is configured. Until then,
-              messages still reach you in-app.
+              Turning a channel on is your consent to receive messages there; turn it off at any time. External delivery
+              also needs a delivery provider to be configured by your organisation. Until then, messages still reach you
+              in-app. Your opt-ins and opt-outs are recorded.
             </p>
           </fieldset>
 

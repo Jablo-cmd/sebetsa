@@ -81,6 +81,7 @@ Deno.serve(
       twilioAuthToken: Deno.env.get('TWILIO_AUTH_TOKEN') ?? '',
       twilioSmsFrom: Deno.env.get('TWILIO_SMS_FROM') ?? '',
       twilioWhatsappFrom: Deno.env.get('TWILIO_WHATSAPP_FROM') ?? '',
+      appUrl: Deno.env.get('APP_URL') ?? '',
     },
     db,
     fetch,
