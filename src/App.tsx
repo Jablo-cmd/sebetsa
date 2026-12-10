@@ -18,7 +18,7 @@ function RouteErrorBoundary({ children }: { children: ReactNode }) {
 
 export function App() {
   return (
-    <BrowserRouter basename={routerBasename} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <BrowserRouter basename={routerBasename}>
       <ToastProvider>
         <AuthProvider>
           <ProfileProvider>
