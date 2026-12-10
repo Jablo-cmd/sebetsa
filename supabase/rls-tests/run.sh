@@ -64,7 +64,7 @@ done
 # Scope and role suites. Each is one DO block that always ends by raising, so
 # it leaves nothing behind. CI fails if a suite never reaches its SUMMARY line
 # or reports any failure.
-for suite in live_scope_isolation.sql live_role_matrix.sql; do
+for suite in live_scope_isolation.sql live_role_matrix.sql live_billing_ledger.sql; do
   echo "Testing $suite"
   SUITE_OUT=$(psql_exec < "$SCRIPT_DIR/$suite" 2>&1 || true)
   echo "$SUITE_OUT"

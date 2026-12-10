@@ -49,10 +49,10 @@ These need dashboard access or a production decision. Everything else proceeds w
 
 ## Phase 4 — Financial ledger (F-08)
 
-- [ ] Transaction-based payments model (payments, reversals, refunds, references, recorded-by, immutable)
-- [ ] Outstanding = due − valid payments + adjustments; status transitions; overpayment handling
-- [ ] Provider-event idempotency design (no live gateway)
-- [ ] Tests for none/partial/full/multiple/over/refund/reversal/duplicate event/failed/suspended
+- [x] Append-only ledger (`20261210130000_subscription_billing_ledger.sql`): invoices + transactions (payment, refund, reversal, waiver, failed), recorded-by, immutable by trigger, legacy table mirrored. App updated to record payments through the ledger. Status: In review (not applied live)
+- [x] Balance/status rules documented in `docs/BILLING_RULES.md`; command centre now follows the balance. Status: In review
+- [x] Provider event idempotency via (provider, provider_event_id); no gateway integrated. Status: In review
+- [x] `live_billing_ledger.sql`: 15 scenarios pass on PostgreSQL 16 through the CI harness run locally (115 scope + 44 role + 15 billing). Reversal/refund/waiver screens not built. Status: In review
 
 ## Phase 5 — Notifications (F-12, F-21)
 

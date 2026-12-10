@@ -19,9 +19,10 @@ changes below are released. A higher score will be claimed only against evidence
 | Attendance duplicates | Unique index per (employee, shift); `already_recorded` error | Live had 0 duplicate pairs; rolled-back live dry run: first clock-in ok, second rejected, raw duplicate hits the index | NOT applied to live. No concurrent-session load test yet |
 | Error handling | Route-level error boundary, global error handlers, central `reportError` | 5 unit tests; typecheck/lint clean | Reporter is console-only until an error-tracking account exists (owner action O-6). Not exercised in a real browser |
 | Security headers | CSP, HSTS, Permissions-Policy, COOP added to `vercel.json`; ineffective `public/_headers` removed | Built app served with these exact headers: zero CSP violations on the login page; full e2e suite run against it: 68/68 pass | Not tested against the real Supabase host (no credentials here); realtime, signed-URL downloads and PDF export untested under the policy. Takes effect only when released |
+| Billing ledger | Append-only invoices + transactions replace overwrite-on-upsert payments; partial payments no longer read as paid | 15-scenario suite (`live_billing_ledger.sql`) passes in the CI harness run locally on PostgreSQL 16; rolled-back live dry run: migration applies, the 1 existing payment is backfilled (1 invoice, 1 transaction, status paid), command-centre figures identical before/after | NOT applied to live. No screens for refund, reversal or waiver yet. Tested on PG16 locally, CI uses PG17 |
 
 ## Not yet started or blocked
 
-Financial ledger, notification tests, backups/restore drill, MFA enforcement, client portal, CSV import, POPIA documents,
+Notification tests, backups/restore drill, MFA enforcement, client portal, CSV import, POPIA documents,
 per-role UI pass, dependency upgrades, performance review, the 20-step acceptance workflow. See the roadmap for owner
 actions that gate several of these.

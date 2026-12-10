@@ -1,6 +1,7 @@
 import { cn } from '@/lib/cn';
 import { OnlineBadge } from '@/features/platform/components/OnlineBadge';
-import type { PresenceEntry, Subscription } from '@/features/platform/services/platformService';
+import type { InvoiceBalance, PresenceEntry, Subscription } from '@/features/platform/services/platformService';
+import { describeBalance, isSettled } from '@/features/platform/utils/billingStatus';
 import type { Organization } from '@/types/organization.types';
 
 export interface OrganizationsTableProps {
@@ -8,7 +9,8 @@ export interface OrganizationsTableProps {
   subscriptions?: Subscription[];
   onEditBilling?: (organization: Organization) => void;
   onRecordPayment?: (organization: Organization) => void;
-  paidOrganizationIds?: Set<string>;
+  /** This month's money state per organisation (from the billing ledger). */
+  balances?: Map<string, InvoiceBalance>;
   presence?: PresenceEntry[];
 }
 
@@ -24,7 +26,7 @@ export function OrganizationsTable({
   subscriptions = [],
   onEditBilling,
   onRecordPayment,
-  paidOrganizationIds = new Set<string>(),
+  balances = new Map<string, InvoiceBalance>(),
   presence,
 }: OrganizationsTableProps) {
   if (organizations.length === 0) {
@@ -104,12 +106,12 @@ export function OrganizationsTable({
                 )}
                 {onEditBilling && (
                   <td className="px-4 py-3 text-content-secondary">
-                    {paidOrganizationIds.has(organization.id) ? 'Paid' : 'Unpaid'}
+                    {describeBalance(balances.get(organization.id))}
                   </td>
                 )}
                 {onEditBilling && (
                   <td className="flex justify-end gap-2 px-4 py-3 text-right">
-                    {onRecordPayment && !paidOrganizationIds.has(organization.id) && (
+                    {onRecordPayment && !isSettled(balances.get(organization.id)) && (
                       <button
                         type="button"
                         onClick={() => onRecordPayment(organization)}

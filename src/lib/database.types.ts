@@ -3380,9 +3380,40 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      subscription_invoice_balances: {
+        Row: {
+          invoice_id: string | null
+          organization_id: string | null
+          period_month: string | null
+          currency: string | null
+          amount_due: number | null
+          payments: number | null
+          refunds: number | null
+          reversals: number | null
+          waived: number | null
+          net_received: number | null
+          balance: number | null
+          status: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
+      platform_record_transaction: {
+        Args: {
+          p_organization_id: string
+          p_period_month: string
+          p_kind: string
+          p_amount: number
+          p_paid_on?: string | null
+          p_reference?: string | null
+          p_note?: string | null
+          p_reverses_id?: string | null
+          p_provider?: string | null
+          p_provider_event_id?: string | null
+        }
+        Returns: Json
+      }
       admin_create_user: {
         Args: {
           p_email: string

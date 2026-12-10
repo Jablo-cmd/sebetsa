@@ -14,15 +14,6 @@ export interface Subscription {
   unitLabel: string;
 }
 
-export interface Payment {
-  organizationId: string;
-  periodMonth: string;
-  amount: number;
-  currency: string;
-  paidAt: string;
-  reference: string | null;
-}
-
 export interface CommandCenter {
   month: string;
   subscribers: {
@@ -137,32 +128,66 @@ async function saveSubscription(input: Subscription): Promise<void> {
   if (error) throw error;
 }
 
-async function listPaymentsForMonth(periodMonth: string): Promise<Payment[]> {
-  const { data, error } = await supabase.from('subscription_payments').select('*').eq('period_month', periodMonth);
+export type InvoiceStatus = 'unpaid' | 'partial' | 'paid' | 'overpaid';
+
+export interface InvoiceBalance {
+  organizationId: string;
+  periodMonth: string;
+  currency: string;
+  amountDue: number;
+  netReceived: number;
+  balance: number;
+  status: InvoiceStatus;
+}
+
+/** Money state per organisation for a month, from the append-only ledger (see docs/BILLING_RULES.md). */
+async function listInvoiceBalancesForMonth(periodMonth: string): Promise<InvoiceBalance[]> {
+  const { data, error } = await supabase.from('subscription_invoice_balances').select('*').eq('period_month', periodMonth);
   if (error) throw error;
   return data.map((r) => ({
-    organizationId: r.organization_id,
-    periodMonth: r.period_month,
-    amount: Number(r.amount),
-    currency: r.currency,
-    paidAt: r.paid_at,
-    reference: r.reference,
+    organizationId: r.organization_id ?? '',
+    periodMonth: r.period_month ?? periodMonth,
+    currency: r.currency ?? 'ZAR',
+    amountDue: Number(r.amount_due),
+    netReceived: Number(r.net_received),
+    balance: Number(r.balance),
+    status: (r.status ?? 'unpaid') as InvoiceStatus,
   }));
 }
 
-async function recordPayment(input: Omit<Payment, 'paidAt'> & { paidAt?: string }): Promise<void> {
-  const { error } = await supabase.from('subscription_payments').upsert(
-    {
-      organization_id: input.organizationId,
-      period_month: input.periodMonth,
-      amount: input.amount,
-      currency: input.currency,
-      paid_at: input.paidAt ?? todayInTimeZone(),
-      reference: input.reference,
-    },
-    { onConflict: 'organization_id,period_month' },
-  );
+export type TransactionKind = 'payment' | 'refund' | 'reversal' | 'waiver' | 'failed';
+
+export interface RecordTransactionInput {
+  organizationId: string;
+  periodMonth: string;
+  kind: TransactionKind;
+  /** Ignored for a reversal (it always reverses the full original payment). */
+  amount?: number;
+  paidOn?: string;
+  reference?: string | null;
+  note?: string | null;
+  /** The payment being reversed (reversal only). */
+  reversesId?: string;
+}
+
+/** Appends one transaction to the ledger. Earlier transactions are never changed. */
+async function recordTransaction(input: RecordTransactionInput): Promise<void> {
+  const { error } = await supabase.rpc('platform_record_transaction', {
+    p_organization_id: input.organizationId,
+    p_period_month: input.periodMonth,
+    p_kind: input.kind,
+    p_amount: input.amount ?? 0,
+    p_paid_on: input.paidOn ?? todayInTimeZone(),
+    p_reference: input.reference ?? null,
+    p_note: input.note ?? null,
+    p_reverses_id: input.reversesId ?? null,
+  });
   if (error) throw error;
+}
+
+/** Records a payment received (a part-payment is fine; several payments add up). */
+async function recordPayment(input: { organizationId: string; periodMonth: string; amount: number; reference: string | null; paidOn?: string }): Promise<void> {
+  await recordTransaction({ ...input, kind: 'payment' });
 }
 
 export interface PresenceEntry {
@@ -190,4 +215,4 @@ async function sendHeartbeat(): Promise<void> {
 }
 
 export const platformService = { getCommandCenter, getPresence, sendHeartbeat };
-export const platformBilling = { listSubscriptions, saveSubscription, listPaymentsForMonth, recordPayment };
+export const platformBilling = { listSubscriptions, saveSubscription, listInvoiceBalancesForMonth, recordPayment, recordTransaction };

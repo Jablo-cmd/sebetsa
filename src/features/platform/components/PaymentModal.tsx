@@ -11,12 +11,14 @@ export interface PaymentModalProps {
   organizationId: string | null;
   organizationName: string;
   subscription: Subscription | null;
+  /** What is still owed for the month, if an invoice exists; otherwise the plan price is suggested. */
+  outstanding: number | null;
   onClose: () => void;
   onSaved: () => void;
 }
 
-/** Records that a subscriber has paid for the current month. */
-export function PaymentModal({ organizationId, organizationName, subscription, onClose, onSaved }: PaymentModalProps) {
+/** Records a payment received for the current month. Part-payments are fine: each payment is added to the history, never replaces an earlier one. */
+export function PaymentModal({ organizationId, organizationName, subscription, outstanding, onClose, onSaved }: PaymentModalProps) {
   const [amount, setAmount] = useState('');
   const [reference, setReference] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -25,10 +27,11 @@ export function PaymentModal({ organizationId, organizationName, subscription, o
 
   useEffect(() => {
     if (!organizationId) return;
-    setAmount(subscription ? String(subscription.monthlyAmount) : '');
+    const suggested = outstanding !== null && outstanding > 0 ? outstanding : subscription?.monthlyAmount;
+    setAmount(suggested !== undefined ? String(suggested) : '');
     setReference('');
     setError(null);
-  }, [organizationId, subscription]);
+  }, [organizationId, subscription, outstanding]);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -42,7 +45,6 @@ export function PaymentModal({ organizationId, organizationName, subscription, o
         organizationId,
         periodMonth: period,
         amount: value,
-        currency: subscription?.currency ?? 'ZAR',
         reference: reference.trim() || null,
       });
       onSaved();
@@ -61,7 +63,7 @@ export function PaymentModal({ organizationId, organizationName, subscription, o
       title={`Record payment: ${organizationName}`}
       footer={
         <Button type="submit" form="payment-form" isLoading={saving}>
-          {saving ? 'Saving…' : 'Mark as paid'}
+          {saving ? 'Saving…' : 'Record payment'}
         </Button>
       }
     >

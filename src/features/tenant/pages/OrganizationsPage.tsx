@@ -9,7 +9,7 @@ import { usePresence } from '@/features/platform/hooks/usePresence';
 import { PaymentModal } from '@/features/platform/components/PaymentModal';
 import { BillingModal } from '@/features/platform/components/BillingModal';
 import { currentPeriodMonth, platformBilling } from '@/features/platform/services/platformService';
-import type { Subscription } from '@/features/platform/services/platformService';
+import type { InvoiceBalance, Subscription } from '@/features/platform/services/platformService';
 import type { Organization } from '@/types/organization.types';
 import { CreateOrganizationModal } from '@/features/tenant/components/CreateOrganizationModal';
 
@@ -27,14 +27,14 @@ export function OrganizationsPage() {
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
   const [billingFor, setBillingFor] = useState<Organization | null>(null);
   const [paymentFor, setPaymentFor] = useState<Organization | null>(null);
-  const [paidIds, setPaidIds] = useState<Set<string>>(new Set());
+  const [balances, setBalances] = useState<Map<string, InvoiceBalance>>(new Map());
 
   const loadSubscriptions = useCallback(() => {
     platformBilling.listSubscriptions().then(setSubscriptions).catch(() => setSubscriptions([]));
     platformBilling
-      .listPaymentsForMonth(currentPeriodMonth())
-      .then((p) => setPaidIds(new Set(p.map((x) => x.organizationId))))
-      .catch(() => setPaidIds(new Set()));
+      .listInvoiceBalancesForMonth(currentPeriodMonth())
+      .then((rows) => setBalances(new Map(rows.map((x) => [x.organizationId, x]))))
+      .catch(() => setBalances(new Map()));
   }, []);
 
   useEffect(() => {
@@ -63,7 +63,7 @@ export function OrganizationsPage() {
           subscriptions={subscriptions}
           onEditBilling={setBillingFor}
           onRecordPayment={setPaymentFor}
-          paidOrganizationIds={paidIds}
+          balances={balances}
           presence={presence}
         />
       )}
@@ -80,6 +80,7 @@ export function OrganizationsPage() {
         organizationId={paymentFor?.id ?? null}
         organizationName={paymentFor?.name ?? ''}
         subscription={subscriptions.find((x) => x.organizationId === paymentFor?.id) ?? null}
+        outstanding={paymentFor ? (balances.get(paymentFor.id)?.balance ?? null) : null}
         onClose={() => setPaymentFor(null)}
         onSaved={loadSubscriptions}
       />
