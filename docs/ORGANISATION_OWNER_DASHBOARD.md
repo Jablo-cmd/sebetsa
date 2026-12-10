@@ -1,6 +1,6 @@
 # Organisation Owner Dashboard
 
-Status: **Implemented and covered by automated tests on branch `claude/org-owner-dashboard`. The migration is NOT applied to the live database, nothing is deployed, nothing is staging-verified.**
+Status: **Implemented and covered by automated tests on branch `claude/org-owner-dashboard`. The migration `owner_dashboard_rpcs` was applied to the live database on 2026-12-10 with explicit approval and smoke-tested read-only (rolled back). The front end is NOT deployed (branch not merged), and nothing is staging-verified.**
 
 This is the customer-facing dashboard (the contractor running their own cleaning business). It is separate from the Platform Owner dashboard (`docs/PLATFORM_OWNER_DASHBOARD.md`), which operates Sebetsa as a SaaS business.
 
@@ -90,4 +90,4 @@ Added **Reports & Analytics** (`reports.view`) and **Subscription & Billing** (`
 
 1. Review the migration (additive, no destructive SQL).
 2. Apply to staging; run the database suite; load the dashboard as an organisation administrator, a supervisor and an employee against real-shaped data.
-3. With explicit approval apply to production, then merge `claude/org-owner-dashboard`. Nothing has been applied or deployed.
+3. The migration is already applied to production (2026-12-10, additive, no existing object changed; verified: 7 functions, anon has no execute, only `my_organization_subscription` is definer). Merging `claude/org-owner-dashboard` deploys the front end and needs separate approval.
