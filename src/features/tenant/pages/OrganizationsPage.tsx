@@ -7,6 +7,7 @@ import { useTenant } from '@/features/tenant/context/tenantContext';
 import { OrganizationsTable } from '@/features/tenant/components/OrganizationsTable';
 import { usePresence } from '@/features/platform/hooks/usePresence';
 import { PaymentModal } from '@/features/platform/components/PaymentModal';
+import { LedgerModal } from '@/features/platform/components/LedgerModal';
 import { BillingModal } from '@/features/platform/components/BillingModal';
 import { currentPeriodMonth, platformBilling } from '@/features/platform/services/platformService';
 import type { InvoiceBalance, Subscription } from '@/features/platform/services/platformService';
@@ -27,6 +28,7 @@ export function OrganizationsPage() {
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
   const [billingFor, setBillingFor] = useState<Organization | null>(null);
   const [paymentFor, setPaymentFor] = useState<Organization | null>(null);
+  const [ledgerFor, setLedgerFor] = useState<Organization | null>(null);
   const [balances, setBalances] = useState<Map<string, InvoiceBalance>>(new Map());
 
   const loadSubscriptions = useCallback(() => {
@@ -63,6 +65,7 @@ export function OrganizationsPage() {
           subscriptions={subscriptions}
           onEditBilling={setBillingFor}
           onRecordPayment={setPaymentFor}
+          onOpenLedger={setLedgerFor}
           balances={balances}
           presence={presence}
         />
@@ -83,6 +86,14 @@ export function OrganizationsPage() {
         outstanding={paymentFor ? (balances.get(paymentFor.id)?.balance ?? null) : null}
         onClose={() => setPaymentFor(null)}
         onSaved={loadSubscriptions}
+      />
+
+      <LedgerModal
+        organizationId={ledgerFor?.id ?? null}
+        organizationName={ledgerFor?.name ?? ''}
+        balance={ledgerFor ? balances.get(ledgerFor.id) : undefined}
+        onClose={() => setLedgerFor(null)}
+        onChanged={loadSubscriptions}
       />
 
       <CreateOrganizationModal

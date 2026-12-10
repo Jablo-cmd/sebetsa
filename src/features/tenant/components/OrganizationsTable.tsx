@@ -9,6 +9,7 @@ export interface OrganizationsTableProps {
   subscriptions?: Subscription[];
   onEditBilling?: (organization: Organization) => void;
   onRecordPayment?: (organization: Organization) => void;
+  onOpenLedger?: (organization: Organization) => void;
   /** This month's money state per organisation (from the billing ledger). */
   balances?: Map<string, InvoiceBalance>;
   presence?: PresenceEntry[];
@@ -26,6 +27,7 @@ export function OrganizationsTable({
   subscriptions = [],
   onEditBilling,
   onRecordPayment,
+  onOpenLedger,
   balances = new Map<string, InvoiceBalance>(),
   presence,
 }: OrganizationsTableProps) {
@@ -118,6 +120,15 @@ export function OrganizationsTable({
                         className="focus-ring rounded-full bg-brand-600 px-3.5 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-brand-500"
                       >
                         Record payment
+                      </button>
+                    )}
+                    {onOpenLedger && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenLedger(organization)}
+                        className="focus-ring rounded-full border border-border-strong bg-surface-raised px-3.5 py-1.5 text-xs font-medium text-content-secondary shadow-sm hover:text-content-primary"
+                      >
+                        Ledger
                       </button>
                     )}
                     <button

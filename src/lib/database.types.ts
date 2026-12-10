@@ -1777,6 +1777,40 @@ export type Database = {
         }
         Relationships: []
       }
+      subscription_invoices: {
+        Row: {
+          id: string
+          organization_id: string
+          period_month: string
+          currency: string
+          amount_due: number
+          created_at: string
+          created_by: string | null
+        }
+        Insert: Record<string, never>
+        Update: Record<string, never>
+        Relationships: []
+      }
+      subscription_transactions: {
+        Row: {
+          id: string
+          invoice_id: string
+          kind: string
+          amount: number
+          paid_on: string
+          reference: string | null
+          note: string | null
+          reverses_id: string | null
+          provider: string | null
+          provider_event_id: string | null
+          legacy_payment_id: string | null
+          recorded_by: string | null
+          created_at: string
+        }
+        Insert: Record<string, never>
+        Update: Record<string, never>
+        Relationships: []
+      }
       subscription_payments: {
         Row: {
           amount: number

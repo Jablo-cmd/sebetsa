@@ -146,3 +146,9 @@ These need dashboard access or a production decision. Everything else proceeds w
 - Added 15 tests: auth error mapping, `toAuthenticatedUser` (role and tenant read from `app_metadata` only, never `user_metadata`; unknown roles rejected), login/forgot/reset schemas, role-assignment permissions, create-user and organisation schemas.
 - Fixed leftover wrong-product wording (principal/teacher/school owner) in `userPermissions.ts` comments.
 - Still without tests: tasks, compliance and platform services (they are thin Supabase wrappers; meaningful coverage needs a real backend, so they belong in the staging acceptance run rather than mocks).
+
+### Release log: ledger screens (refund, waiver, reversal)
+- New "Ledger" action on the subscribers table opens this month's ledger for an organisation: transaction history plus Refund, Waive balance and Reverse (per payment). A reason is required and goes to the audit trail. Nothing edits or deletes a row; corrections are new entries.
+- Screen limits (refund up to net received, waiver up to the outstanding balance, one reversal per payment) mirror `platform_record_transaction`; the database remains the enforcing boundary (covered by `live_billing_ledger.sql`, 15 checks).
+- Evidence: 10 new unit tests for the rules and amount validation; typecheck, eslint, unit suite and build clean.
+- Not verified: the screen against the live ledger in a browser (no staging; the platform account is the owner's). Only the current month is shown; earlier months are not yet browsable.

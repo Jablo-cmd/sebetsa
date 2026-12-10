@@ -185,6 +185,45 @@ async function recordTransaction(input: RecordTransactionInput): Promise<void> {
   if (error) throw error;
 }
 
+export interface LedgerTransaction {
+  id: string;
+  kind: TransactionKind;
+  amount: number;
+  paidOn: string;
+  reference: string | null;
+  note: string | null;
+  reversesId: string | null;
+  createdAt: string;
+}
+
+/** The month's transactions for one organisation, oldest first. Empty when no invoice exists yet. */
+async function listTransactions(organizationId: string, periodMonth: string): Promise<LedgerTransaction[]> {
+  const { data: invoice, error: invoiceError } = await supabase
+    .from('subscription_invoices')
+    .select('id')
+    .eq('organization_id', organizationId)
+    .eq('period_month', periodMonth)
+    .maybeSingle();
+  if (invoiceError) throw invoiceError;
+  if (!invoice) return [];
+  const { data, error } = await supabase
+    .from('subscription_transactions')
+    .select('*')
+    .eq('invoice_id', invoice.id)
+    .order('created_at', { ascending: true });
+  if (error) throw error;
+  return data.map((r) => ({
+    id: r.id,
+    kind: r.kind as TransactionKind,
+    amount: Number(r.amount),
+    paidOn: r.paid_on,
+    reference: r.reference,
+    note: r.note,
+    reversesId: r.reverses_id,
+    createdAt: r.created_at,
+  }));
+}
+
 /** Records a payment received (a part-payment is fine; several payments add up). */
 async function recordPayment(input: { organizationId: string; periodMonth: string; amount: number; reference: string | null; paidOn?: string }): Promise<void> {
   await recordTransaction({ ...input, kind: 'payment' });
@@ -215,4 +254,4 @@ async function sendHeartbeat(): Promise<void> {
 }
 
 export const platformService = { getCommandCenter, getPresence, sendHeartbeat };
-export const platformBilling = { listSubscriptions, saveSubscription, listInvoiceBalancesForMonth, recordPayment, recordTransaction };
+export const platformBilling = { listSubscriptions, saveSubscription, listInvoiceBalancesForMonth, listTransactions, recordPayment, recordTransaction };
