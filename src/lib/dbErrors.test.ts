@@ -12,6 +12,11 @@ describe('getDbErrorMessage', () => {
     expect(getDbErrorMessage(error, 'fallback')).toBe('The requested record could not be found.');
   });
 
+  it('explains a repeated clock-in for the same shift', () => {
+    const error = { message: 'already_recorded: attendance for this shift has already been recorded; request a correction to change it', code: 'P0001' };
+    expect(getDbErrorMessage(error, 'fallback')).toBe('Attendance for this shift has already been recorded. Request a correction to change it.');
+  });
+
   it('passes through a conflict: RAISE EXCEPTION message as-is (already user-facing, no schema names)', () => {
     const error = { message: 'conflict: teacher already has an overlapping lesson scheduled on monday', code: 'P0001' };
     expect(getDbErrorMessage(error, 'fallback')).toBe('teacher already has an overlapping lesson scheduled on monday');

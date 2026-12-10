@@ -23,10 +23,10 @@ These need dashboard access or a production decision. Everything else proceeds w
 ## Phase 1 — Release discipline and CI (F-01, F-02, F-13)
 
 - [x] Sidebar section labels and role text raised to AA contrast (`DashboardSidebar.tsx`). Status: In review (verify in CI)
-- [ ] Re-run the full Playwright suite; fix every remaining axe violation; no suppressions
+- [x] Full Playwright suite re-run locally: 68/68 pass including all 19 accessibility checks (CI confirmation pending on push). Status: In review
 - [x] Scope-isolation suite wired into `supabase/rls-tests/run.sh` (so the CI `rls-tests` job runs it). Status: In review (CI run pending)
-- [ ] Remove the unused GitHub Pages deploy job from `ci.yml` (production is Vercel)
-- [ ] Document the promotion process and rollback (`docs/RELEASE_PROCESS.md`)
+- [x] Unused GitHub Pages deploy job replaced by an aggregate `Release gate` job. Status: In review
+- [x] Promotion process and rollback documented (`docs/RELEASE_PROCESS.md`)
 - [ ] O-1, O-2 (owner)
 - Acceptance: all required jobs green; a deliberately failing check blocks promotion (needs O-1/O-2).
 
@@ -42,9 +42,9 @@ These need dashboard access or a production decision. Everything else proceeds w
 
 ## Phase 3 — Attendance and time integrity (F-06, F-07)
 
-- [ ] Unique constraint per (employee, shift) and a reconciliation report for existing duplicates (no deletes)
-- [ ] Organisation timezone setting; one date utility replacing six UTC-date call sites
-- [ ] Boundary tests: 23:30, 00:00, 00:30 SAST, week/month edges, DST for non-SA zones
+- [x] Migration `20261210120000_attendance_one_record_per_shift.sql`: unique (employee, shift), `clock_in` returns `already_recorded`. Live had 0 duplicates; rolled-back dry run on live passed (first clock-in ok, second rejected, raw duplicate hits the index). NOT yet applied live: it changes behaviour for users, so it ships with the app release that maps the new message. Status: In review
+- [x] `src/lib/businessDate.ts` replaces 17 UTC/local-mixed date derivations (also fixes month ranges shifting to the previous day in SAST browsers). Per-organisation timezone wiring still open: `organizations.timezone` exists but the UI uses the Africa/Johannesburg default. Status: In review
+- [x] Boundary tests (23:30, midnight, 00:30 SAST, year/month edges, London and New York DST) pass under four host timezones. Status: In review
 - [ ] Tests for hours, breaks, overtime, lateness, absences
 
 ## Phase 4 — Financial ledger (F-08)

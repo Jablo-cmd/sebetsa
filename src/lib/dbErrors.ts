@@ -35,6 +35,8 @@ const RAISED_MESSAGE_PATTERNS: Array<[RegExp, string]> = [
   [/^expired:/i, 'This invitation has expired. Ask your school to send a new one.'],
   [/^inactive_account:/i, 'This account is not active. Contact your school for help.'],
   [/^invalid_role:/i, 'This profile is not a guardian account.'],
+  [/^already_clocked_in:/i, 'This employee is already clocked in.'],
+  [/^already_recorded:/i, 'Attendance for this shift has already been recorded. Request a correction to change it.'],
   [/^unauthenticated:/i, 'Your session has expired. Please open the invitation link again.'],
 ];
 
