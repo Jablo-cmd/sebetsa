@@ -169,3 +169,8 @@ These need dashboard access or a production decision. Everything else proceeds w
 - Decision: no indexes dropped. The live database holds almost no data and the app has had almost no traffic, so "never used" says nothing yet; these are the foreign-key and tenant indexes that policies and joins need once real volume arrives. Re-run the advisor after a month of production use before removing anything.
 - Front end: routes are lazy-loaded; the entry bundle is 193 kB raw (about 64 kB gzipped) and the largest route chunk is 17 kB. No change needed.
 - Not done: query-plan review under realistic data volumes and an N+1 audit of list pages. Both need a seeded staging project to be meaningful.
+
+### Release log: first-time setup checklist
+- Organisation administrators see a "Getting started (n of 5)" card on the dashboard: add a client, a site, a contract, employees (add or CSV import), and invite a manager. Each step is done when at least one record exists (head-only counts, subject to RLS), so progress can never drift from the data. The card disappears when all five are done, and stays hidden if the counts cannot be read.
+- Evidence: 4 unit tests for step order, done-state and completion; typecheck, eslint, unit suite (251) and build clean.
+- Not verified: rendered against a real new organisation in a browser (no staging). This is a checklist, not a guided wizard; there is still no automated provisioning of a new customer organisation.

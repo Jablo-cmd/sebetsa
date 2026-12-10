@@ -10,6 +10,7 @@ import {
   QuickActionsPanel,
   type QuickAction,
 } from '@/features/dashboard/components/DashboardPrimitives';
+import { SetupChecklist } from '@/features/onboarding/components/SetupChecklist';
 import { OperationalExceptionsPanel } from '@/features/dashboard/components/OperationalExceptionsPanel';
 
 /**
@@ -40,6 +41,7 @@ export function WorkspaceDashboard() {
     .slice(0, 6)
     .map((i) => ({ label: i.label, description: '', to: i.path, icon: i.icon }));
 
+  const showSetup = user?.role === 'organization_administrator' && Boolean(tenant?.organization?.id) && Boolean(user?.id);
   const showExceptions = hasPermission(user?.role ?? null, 'reports.view') && tenant?.organization?.id;
 
   return (
@@ -50,6 +52,8 @@ export function WorkspaceDashboard() {
           tenant?.organization.name ? ` at ${tenant.organization.name}` : ''
         }`}
       />
+
+      {showSetup && tenant?.organization && user && <SetupChecklist tenantId={tenant.organization.id} profileId={user.id} />}
 
       {showExceptions && tenant?.organization && <OperationalExceptionsPanel tenantId={tenant.organization.id} />}
 
