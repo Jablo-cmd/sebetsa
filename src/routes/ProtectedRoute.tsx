@@ -1,10 +1,13 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '@/features/auth/context/authContext';
 import { FullScreenSpinner } from '@/components/ui/FullScreenSpinner';
+import { MFA_ENROLLMENT_PATH, mfaEnrollmentRequired } from '@/features/rbac/constants/mfaRequiredRoles';
+
+const ENFORCE_MFA = import.meta.env.VITE_ENFORCE_MFA === 'true';
 
 /** Gate for routes that require a signed-in, email-verified user who has completed any pending MFA step-up challenge. */
 export function ProtectedRoute() {
-  const { status, user, mfaChallengePending } = useAuth();
+  const { status, user, mfaChallengePending, hasMfaEnabled } = useAuth();
   const location = useLocation();
 
   if (status === 'initializing') {
@@ -35,6 +38,17 @@ export function ProtectedRoute() {
 
   if (mfaChallengePending) {
     return <Navigate to="/mfa-challenge" replace />;
+  }
+
+  if (
+    mfaEnrollmentRequired({
+      enforce: ENFORCE_MFA,
+      role: user?.role ?? null,
+      hasMfaEnabled,
+      pathname: location.pathname,
+    })
+  ) {
+    return <Navigate to={`${MFA_ENROLLMENT_PATH}#mfa-security`} replace />;
   }
 
   return <Outlet />;

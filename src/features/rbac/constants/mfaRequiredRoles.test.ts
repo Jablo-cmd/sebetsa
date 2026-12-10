@@ -27,3 +27,26 @@ describe('isMfaRequiredForRole', () => {
     expect(isMfaRequiredForRole(null)).toBe(false);
   });
 });
+
+import { mfaEnrollmentRequired } from '@/features/rbac/constants/mfaRequiredRoles';
+
+describe('mfaEnrollmentRequired', () => {
+  const base = { enforce: true, role: 'organization_administrator' as const, hasMfaEnabled: false, pathname: '/dashboard' };
+  it('does nothing while the flag is off', () => {
+    expect(mfaEnrollmentRequired({ ...base, enforce: false })).toBe(false);
+  });
+  it('redirects an unenrolled privileged user away from other pages', () => {
+    expect(mfaEnrollmentRequired(base)).toBe(true);
+  });
+  it('never blocks the enrolment page itself (no lockout)', () => {
+    expect(mfaEnrollmentRequired({ ...base, pathname: '/my-profile' })).toBe(false);
+  });
+  it('ignores enrolled users and users whose state is not yet known', () => {
+    expect(mfaEnrollmentRequired({ ...base, hasMfaEnabled: true })).toBe(false);
+    expect(mfaEnrollmentRequired({ ...base, hasMfaEnabled: null })).toBe(false);
+  });
+  it('ignores roles that do not require MFA', () => {
+    expect(mfaEnrollmentRequired({ ...base, role: 'employee' })).toBe(false);
+    expect(mfaEnrollmentRequired({ ...base, role: null })).toBe(false);
+  });
+});

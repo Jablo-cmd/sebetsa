@@ -106,3 +106,10 @@ These need dashboard access or a production decision. Everything else proceeds w
 
 - [x] Name-embed concern checked: both embeds (`attendanceService.getSiteRoster`, `teamService.getTeamMembers`) read `employees`, which scoped roles can see for their own site/team via `employee_in_my_scope`. Added 3 checks to the scope suite (118/118 locally): supervisor and site manager roster joins return named employees at their own site; nothing at another site. Team members outside a manager's scope render a blank name (graceful `''` fallback, by design). Status: In review
 - [ ] Browser-level pass per role against a seeded staging project (needs staging, O-5): not possible against the live tenant without real users
+
+## Phase 9 — MFA enforcement
+
+- [x] Live read-only check (counts only): 3 active privileged accounts (1 platform admin, 1 org admin, 1 HR user); **0 have a verified MFA factor.** Turning enforcement on will push all three to enrolment on next load.
+- [x] Client route gate `mfaEnrollmentRequired` behind build flag `VITE_ENFORCE_MFA=true`, **off by default** (no behaviour change on deploy). The enrolment page stays reachable so nobody is locked out; 5 unit tests. Status: In review
+- [ ] Owner action: enrol the three accounts, then set `VITE_ENFORCE_MFA=true` in Vercel (production sign-in behaviour change; deliberately not done by me)
+- [ ] Server-side enforcement (aal2 required in RLS for these roles). The UI gate is bypassable via direct API calls. Needs a reviewed migration and a break-glass recovery path first; not done
