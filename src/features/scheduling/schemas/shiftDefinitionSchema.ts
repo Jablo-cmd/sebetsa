@@ -11,6 +11,7 @@ export const shiftDefinitionSchema = z.object({
 });
 
 export type ShiftDefinitionFormValues = z.infer<typeof shiftDefinitionSchema>;
+export type ShiftDefinitionFormInput = z.input<typeof shiftDefinitionSchema>;
 
 export const shiftDefinitionDefaultValues: ShiftDefinitionFormValues = {
   name: '',

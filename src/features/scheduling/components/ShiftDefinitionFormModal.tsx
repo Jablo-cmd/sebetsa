@@ -9,6 +9,7 @@ import { getDbErrorMessage } from '@/lib/dbErrors';
 import {
   shiftDefinitionSchema,
   shiftDefinitionDefaultValues,
+  type ShiftDefinitionFormInput,
   type ShiftDefinitionFormValues,
 } from '@/features/scheduling/schemas/shiftDefinitionSchema';
 import type { ShiftDefinition } from '@/features/scheduling/types/scheduling.types';
@@ -30,7 +31,7 @@ export function ShiftDefinitionFormModal({ isOpen, onClose, tenantId, shiftDefin
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<ShiftDefinitionFormValues>({
+  } = useForm<ShiftDefinitionFormInput, unknown, ShiftDefinitionFormValues>({
     resolver: zodResolver(shiftDefinitionSchema),
     defaultValues: shiftDefinitionDefaultValues,
   });

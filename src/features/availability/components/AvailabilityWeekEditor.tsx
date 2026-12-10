@@ -5,6 +5,7 @@ import { TextField } from '@/components/ui/TextField';
 import {
   availabilityWindowSchema,
   availabilityWindowDefaultValues,
+  type AvailabilityWindowFormInput,
   type AvailabilityWindowFormValues,
 } from '@/features/availability/schemas/availabilitySchema';
 import type { AvailabilityWindow } from '@/features/availability/types/availability.types';
@@ -24,7 +25,7 @@ export function AvailabilityWeekEditor({ windows, canManage, onAdd, onDelete }: 
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<AvailabilityWindowFormValues>({
+  } = useForm<AvailabilityWindowFormInput, unknown, AvailabilityWindowFormValues>({
     resolver: zodResolver(availabilityWindowSchema),
     defaultValues: availabilityWindowDefaultValues,
   });

@@ -14,6 +14,7 @@ export const availabilityWindowSchema = z
   });
 
 export type AvailabilityWindowFormValues = z.infer<typeof availabilityWindowSchema>;
+export type AvailabilityWindowFormInput = z.input<typeof availabilityWindowSchema>;
 
 export const availabilityWindowDefaultValues: AvailabilityWindowFormValues = {
   dayOfWeek: 1,

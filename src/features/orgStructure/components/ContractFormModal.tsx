@@ -11,6 +11,7 @@ import { getDbErrorMessage } from '@/lib/dbErrors';
 import {
   contractSchema,
   contractDefaultValues,
+  type ContractFormInput,
   type ContractFormValues,
 } from '@/features/orgStructure/schemas/contractSchema';
 import type { Contract, Client, Site } from '@/features/orgStructure/types/orgStructure.types';
@@ -40,7 +41,7 @@ export function ContractFormModal({ isOpen, onClose, tenantId, contract, clients
     setValue,
     watch,
     formState: { errors, isSubmitting },
-  } = useForm<ContractFormValues>({ resolver: zodResolver(contractSchema), defaultValues: contractDefaultValues });
+  } = useForm<ContractFormInput, unknown, ContractFormValues>({ resolver: zodResolver(contractSchema), defaultValues: contractDefaultValues });
 
   const clientId = watch('clientId');
   const responsibleManagerId = watch('responsibleManagerId');

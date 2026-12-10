@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { PROVISIONABLE_ROLES } from '@/features/employees/types/employee.types';
 
 export const provisionLoginSchema = z.object({
-  role: z.enum(PROVISIONABLE_ROLES, { errorMap: () => ({ message: 'Select a role' }) }),
+  role: z.enum(PROVISIONABLE_ROLES, { error: 'Select a role' }),
   phone: z.string().trim().optional(),
 });
 

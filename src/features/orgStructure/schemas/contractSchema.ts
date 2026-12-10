@@ -16,6 +16,7 @@ export const contractSchema = z
   });
 
 export type ContractFormValues = z.infer<typeof contractSchema>;
+export type ContractFormInput = z.input<typeof contractSchema>;
 
 export const contractDefaultValues: ContractFormValues = {
   clientId: '',

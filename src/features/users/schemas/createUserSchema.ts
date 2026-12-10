@@ -6,7 +6,7 @@ export const createUserSchema = z.object({
   lastName: z.string().trim().min(1, 'Last name is required'),
   email: z.string().trim().min(1, 'Email is required').email('Enter a valid email address'),
   phone: z.string().trim().optional(),
-  role: z.enum(ASSIGNABLE_ROLES, { errorMap: () => ({ message: 'Select a role' }) }),
+  role: z.enum(ASSIGNABLE_ROLES, { error: 'Select a role' }),
 });
 
 export type CreateUserFormValues = z.infer<typeof createUserSchema>;
