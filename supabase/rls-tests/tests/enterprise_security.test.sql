@@ -81,3 +81,53 @@ begin
     'storage bucket stub must exist before employee document migrations'
   );
 end $$;
+
+do $$
+declare
+  anon_tables integer;
+  anon_functions integer;
+begin
+  select count(*) into anon_tables
+  from pg_class c
+  join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public'
+    and c.relkind in ('r', 'v', 'm', 'p')
+    and (has_table_privilege('anon', c.oid, 'SELECT')
+      or has_table_privilege('anon', c.oid, 'INSERT')
+      or has_table_privilege('anon', c.oid, 'UPDATE')
+      or has_table_privilege('anon', c.oid, 'DELETE'));
+
+  select count(*) into anon_functions
+  from pg_proc p
+  join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public'
+    and p.prokind = 'f'
+    and has_function_privilege('anon', p.oid, 'EXECUTE');
+
+  call test_util.record(
+    'anon holds no privileges on public tables',
+    anon_tables = 0,
+    format('%s public relations grant anon access', anon_tables)
+  );
+  call test_util.record(
+    'anon cannot execute public functions',
+    anon_functions = 0,
+    format('%s public functions executable by anon', anon_functions)
+  );
+end $$;
+
+do $$
+declare
+  unrestricted integer;
+begin
+  select count(*) into unrestricted
+  from storage.buckets
+  where id in ('employee-documents', 'compliance-evidence', 'contract-documents')
+    and (file_size_limit is null or allowed_mime_types is null);
+
+  call test_util.record(
+    'document storage buckets enforce size and type limits',
+    unrestricted = 0,
+    format('%s document buckets without limits', unrestricted)
+  );
+end $$;

@@ -39,7 +39,7 @@ psql_exec < "$SCRIPT_DIR/00_auth_stub.sql"
 psql_exec -c "CREATE ROLE anon NOLOGIN; CREATE ROLE service_role NOLOGIN;"
 psql_exec <<'SQL'
 CREATE SCHEMA storage;
-CREATE TABLE storage.buckets (id text primary key, name text not null, public boolean not null default false);
+CREATE TABLE storage.buckets (id text primary key, name text not null, public boolean not null default false, file_size_limit bigint, allowed_mime_types text[]);
 CREATE TABLE storage.objects (
   id uuid primary key default gen_random_uuid(),
   bucket_id text not null references storage.buckets(id),
