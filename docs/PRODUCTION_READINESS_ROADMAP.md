@@ -95,3 +95,9 @@ These need dashboard access or a production decision. Everything else proceeds w
 ## Final — Commercial acceptance workflow
 
 - [ ] Twenty-step workflow run on seeded staging with several tenants and roles; failures logged and fixed
+
+## Phase 7 — Legal and product decisions (docs only)
+
+- [x] `docs/POPIA_DRAFTS.md`: data inventory from the schema, sub-processors, 9 gaps found, privacy-notice and breach outlines. DRAFT; **needs attorney / Information Officer review**. Status: In review (legal)
+- [x] `docs/ONLINE_ONLY_DECISION.md`: no offline support claimed (no service worker exists). Status: Done
+- [ ] Retention/erasure, subject-access export, consent log and unsubscribe, first-login notice (engineering follow-ups in POPIA_DRAFTS §8)
