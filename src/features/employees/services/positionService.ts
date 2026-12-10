@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import type { PositionRow } from '@/lib/dbTypes';
 import type { Position, CreatePositionInput, UpdatePositionInput } from '@/features/employees/types/employee.types';
+import type { TablesUpdate } from '@/lib/database.types';
 
 export function toPosition(row: PositionRow): Position {
   return {
@@ -41,7 +42,7 @@ async function createPosition(tenantId: string, input: CreatePositionInput): Pro
 }
 
 async function updatePosition(id: string, updates: UpdatePositionInput): Promise<Position> {
-  const payload: Record<string, unknown> = {};
+  const payload: TablesUpdate<'positions'> = {};
   if (updates.title !== undefined) payload.title = updates.title;
   if (updates.departmentId !== undefined) payload.department_id = updates.departmentId;
   if (updates.status !== undefined) payload.status = updates.status;

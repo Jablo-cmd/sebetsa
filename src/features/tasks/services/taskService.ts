@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import type { TaskRow, TaskChecklistItemRow, TaskEvidenceRow, TaskTemplateRow } from '@/lib/dbTypes';
 import type { Task, TaskChecklistItem, TaskEvidence, TaskTemplate } from '@/features/tasks/types/task.types';
+import type { TaskStatus } from '@/features/tasks/types/task.types';
 
 function toTask(row: TaskRow): Task {
   return {
@@ -68,7 +69,7 @@ function toTemplate(row: TaskTemplateRow): TaskTemplate {
   };
 }
 
-async function getTasks(tenantId: string, filters: { assigneeId?: string; status?: string[] } = {}): Promise<Task[]> {
+async function getTasks(tenantId: string, filters: { assigneeId?: string; status?: TaskStatus[] } = {}): Promise<Task[]> {
   let query = supabase.from('tasks').select('*').eq('tenant_id', tenantId);
   if (filters.assigneeId) query = query.eq('assignee_id', filters.assigneeId);
   if (filters.status?.length) query = query.in('status', filters.status);

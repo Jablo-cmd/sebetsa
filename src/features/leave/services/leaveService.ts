@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import type { LeaveRequestRow } from '@/lib/dbTypes';
 import type { LeaveRequest, LeaveRequestSummary, SubmitLeaveRequestInput, AffectedShift } from '@/features/leave/types/leave.types';
+import type { LeaveStatus } from '@/features/leave/types/leave.types';
 
 const SUMMARY_COLUMNS =
   'id, tenant_id, employee_id, leave_type_id, start_date, end_date, is_half_day, half_day_period, status, decided_by, decided_at, cancelled_at, cancelled_by, created_at, updated_at';
@@ -30,7 +31,7 @@ function toLeaveRequest(row: LeaveRequestRow): LeaveRequest {
 
 /** All leave requests visible to the caller under RLS — own rows for a plain
  * employee, tenant-wide for a leave.view-broad role (see can_view_leave_broad). */
-async function getLeaveRequests(tenantId: string, filters: { employeeId?: string; status?: string } = {}): Promise<LeaveRequest[]> {
+async function getLeaveRequests(tenantId: string, filters: { employeeId?: string; status?: LeaveStatus } = {}): Promise<LeaveRequest[]> {
   let query = supabase.from('leave_requests').select('*').eq('tenant_id', tenantId);
   if (filters.employeeId) query = query.eq('employee_id', filters.employeeId);
   if (filters.status) query = query.eq('status', filters.status);
@@ -97,7 +98,7 @@ async function revokeLeaveRequest(id: string, decisionNotes?: string): Promise<L
  */
 async function getLeaveRequestsSummary(
   tenantId: string,
-  filters: { employeeId?: string; status?: string } = {},
+  filters: { employeeId?: string; status?: LeaveStatus } = {},
 ): Promise<LeaveRequestSummary[]> {
   let query = supabase.from('leave_requests').select(SUMMARY_COLUMNS).eq('tenant_id', tenantId);
   if (filters.employeeId) query = query.eq('employee_id', filters.employeeId);

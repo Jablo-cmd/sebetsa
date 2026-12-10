@@ -7,6 +7,7 @@ import type {
   SiteAssignmentsListFilters,
 } from '@/features/siteAssignments/types/siteAssignment.types';
 import { todayInTimeZone } from '@/lib/businessDate';
+import type { TablesUpdate } from '@/lib/database.types';
 
 function toSiteAssignment(row: SiteAssignmentRow): SiteAssignment {
   return {
@@ -63,7 +64,7 @@ async function createSiteAssignment(tenantId: string, input: CreateSiteAssignmen
 }
 
 async function updateSiteAssignment(id: string, updates: UpdateSiteAssignmentInput): Promise<SiteAssignment> {
-  const payload: Record<string, unknown> = {};
+  const payload: TablesUpdate<'site_assignments'> = {};
   if (updates.siteId !== undefined) payload.site_id = updates.siteId;
   if (updates.employeeId !== undefined) payload.employee_id = updates.employeeId;
   if (updates.roleOnSite !== undefined) payload.role_on_site = updates.roleOnSite;

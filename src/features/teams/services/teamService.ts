@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import type { TeamRow } from '@/lib/dbTypes';
 import type { Team, CreateTeamInput, UpdateTeamInput, TeamMember } from '@/features/teams/types/team.types';
+import type { TablesUpdate } from '@/lib/database.types';
 
 export function toTeam(row: TeamRow): Team {
   return {
@@ -47,7 +48,7 @@ async function createTeam(tenantId: string, input: CreateTeamInput): Promise<Tea
 }
 
 async function updateTeam(id: string, updates: UpdateTeamInput): Promise<Team> {
-  const payload: Record<string, unknown> = {};
+  const payload: TablesUpdate<'teams'> = {};
   if (updates.name !== undefined) payload.name = updates.name;
   if (updates.siteId !== undefined) payload.site_id = updates.siteId;
   if (updates.leadEmployeeId !== undefined) payload.lead_employee_id = updates.leadEmployeeId;

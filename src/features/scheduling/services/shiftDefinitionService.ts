@@ -5,6 +5,7 @@ import type {
   CreateShiftDefinitionInput,
   UpdateShiftDefinitionInput,
 } from '@/features/scheduling/types/scheduling.types';
+import type { TablesUpdate } from '@/lib/database.types';
 
 function toShiftDefinition(row: ShiftDefinitionRow): ShiftDefinition {
   return {
@@ -49,7 +50,7 @@ async function createShiftDefinition(tenantId: string, input: CreateShiftDefinit
 }
 
 async function updateShiftDefinition(id: string, updates: UpdateShiftDefinitionInput): Promise<ShiftDefinition> {
-  const payload: Record<string, unknown> = {};
+  const payload: TablesUpdate<'shift_definitions'> = {};
   if (updates.name !== undefined) payload.name = updates.name;
   if (updates.startTime !== undefined) payload.start_time = updates.startTime;
   if (updates.endTime !== undefined) payload.end_time = updates.endTime;
