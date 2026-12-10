@@ -113,3 +113,8 @@ These need dashboard access or a production decision. Everything else proceeds w
 - [x] Client route gate `mfaEnrollmentRequired` behind build flag `VITE_ENFORCE_MFA=true`, **off by default** (no behaviour change on deploy). The enrolment page stays reachable so nobody is locked out; 5 unit tests. Status: In review
 - [ ] Owner action: enrol the three accounts, then set `VITE_ENFORCE_MFA=true` in Vercel (production sign-in behaviour change; deliberately not done by me)
 - [ ] Server-side enforcement (aal2 required in RLS for these roles). The UI gate is bypassable via direct API calls. Needs a reviewed migration and a break-glass recovery path first; not done
+
+## Release log
+
+- 2026-12-10: migrations `attendance_one_record_per_shift`, `subscription_billing_ledger` and `notification_delivery_enqueue` applied to live after read-only pre-checks (0 duplicate attendance pairs; no ledger objects; 0 users opted in). Post-check: 1 invoice, 1 transaction, status paid / balance 0, legacy payment retained, unique attendance index present. CI green on b7e584c (all 7 checks incl. Release gate); fast-forwarded to `main` at the user's instruction, triggering a Vercel production deploy.
+- Not deployed: the refactored `notifications-dispatch` Edge Function (the live one is the earlier version; no secrets set, nothing sends).
