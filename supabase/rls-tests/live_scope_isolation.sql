@@ -118,6 +118,11 @@ begin
   insert into public.sites (id, tenant_id, client_id, region_id, name) values
     (s_a1, ta, c1, r1, 'Site A1'), (s_a2, ta, c2, r2, 'Site A2'), (s_b1, tb, cb, null, 'Site B1');
 
+  -- Only meaningful once profiles.client_id exists (scope-aware authorization).
+  if exists (select 1 from information_schema.columns where table_schema='public' and table_name='profiles' and column_name='client_id') then
+    execute format('update public.profiles set client_id = %L where id = %L', c1, u_cli_a);
+  end if;
+
   insert into public.employees (id, tenant_id, profile_id, employee_number, first_name, last_name,
                                 employment_start_date, home_site_id, region_id) values
     (e_sm_a1,  ta, u_sm_a1,  'SA1', 'Site',  'ManagerA1', current_date, s_a1, r1),
@@ -188,7 +193,23 @@ begin
     ('privacy','employee reads other users'' profiles',u_emp_a1,'employee',$q$select 1 from public.profiles where id <> 'a0000000-0000-0000-0000-000000000105'$q$,false,'zero'),
     ('privacy','employee reads tasks not assigned to them',u_emp_a1,'employee',$q$select 1 from public.tasks where assignee_id <> 'a0000000-0000-0000-0000-000000000404'$q$,false,'zero'),
     ('privacy','employee reads incidents they are not part of',u_emp_a1,'employee',$q$select 1 from public.incidents$q$,false,'zero'),
-    ('privacy','employee updates a task not theirs',  u_emp_a1,'employee',$q$update public.tasks set priority='urgent' where id='a0000000-0000-0000-0000-000000000502'$q$,true,'zero')
+    ('privacy','employee updates a task not theirs',  u_emp_a1,'employee',$q$update public.tasks set priority='urgent' where id='a0000000-0000-0000-0000-000000000502'$q$,true,'zero'),
+    -- ===== positive controls and extra scope checks =====
+    ('site','org admin reads all tenant tasks (control)',   u_adm_a,'organization_administrator',$q$select 1 from public.tasks where site_id='a0000000-0000-0000-0000-000000000302'$q$,false,'rows>0'),
+    ('site','org admin updates a task at any site (control)',u_adm_a,'organization_administrator',$q$update public.tasks set priority='high' where id='a0000000-0000-0000-0000-000000000502'$q$,true,'rows>0'),
+    ('site','site manager reads colleague at own site (control)',u_sm_a1,'site_manager',$q$select 1 from public.employees where id='a0000000-0000-0000-0000-000000000404'$q$,false,'rows>0'),
+    ('site','site manager reads employee at other site',     u_sm_a1,'site_manager',$q$select 1 from public.employees where id='a0000000-0000-0000-0000-000000000405'$q$,false,'zero'),
+    ('site','site manager reads other site''s assignments',  u_sm_a1,'site_manager',$q$select 1 from public.site_assignments where site_id='a0000000-0000-0000-0000-000000000302'$q$,false,'zero'),
+    ('site','site manager reads a client outside their sites',u_sm_a1,'site_manager',$q$select 1 from public.clients where id='a0000000-0000-0000-0000-000000000212'$q$,false,'zero'),
+    ('site','site manager reads own site (control)',          u_sm_a1,'site_manager',$q$select 1 from public.sites where id='a0000000-0000-0000-0000-000000000301'$q$,false,'rows>0'),
+    ('region','regional manager reads employee in other region',u_rm_a,'regional_manager',$q$select 1 from public.employees where id='a0000000-0000-0000-0000-000000000405'$q$,false,'zero'),
+    ('client','client user reads own client''s site (control)',u_cli_a,'client_user',$q$select 1 from public.sites where client_id='a0000000-0000-0000-0000-000000000211'$q$,false,'rows>0'),
+    ('client','client user links themselves to another client',u_cli_a,'client_user',$q$update public.profiles set client_id='a0000000-0000-0000-0000-000000000212' where id='a0000000-0000-0000-0000-000000000107'$q$,true,'denied'),
+    ('privacy','employee reads own employee record (control)',u_emp_a1,'employee',$q$select 1 from public.employees where id='a0000000-0000-0000-0000-000000000404'$q$,false,'rows>0'),
+    ('privacy','employee reads own shifts (control)',         u_emp_a1,'employee',$q$select 1 from public.shifts where employee_id='a0000000-0000-0000-0000-000000000404'$q$,false,'rows>0'),
+    ('privacy','employee reads own assigned task (control)',  u_emp_a1,'employee',$q$select 1 from public.tasks where assignee_id='a0000000-0000-0000-0000-000000000404'$q$,false,'rows>0'),
+    ('privacy','employee reads own site (control)',           u_emp_a1,'employee',$q$select 1 from public.sites where id='a0000000-0000-0000-0000-000000000301'$q$,false,'rows>0'),
+    ('privacy','employee reads a site they are not assigned to',u_emp_a1,'employee',$q$select 1 from public.sites where id='a0000000-0000-0000-0000-000000000302'$q$,false,'zero')
   ) v(cat, name, actor, role, q, dml, expect)
   loop
     -- Each check runs against the original fixtures: probes that succeed in
