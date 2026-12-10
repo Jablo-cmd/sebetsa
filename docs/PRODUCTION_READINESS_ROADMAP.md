@@ -121,3 +121,8 @@ These need dashboard access or a production decision. Everything else proceeds w
 
 - 2026-12-10 (later): dispatcher v2 deployed (boots; 401/405 verified; no secrets). Dependencies upgraded one at a time, each with typecheck (tsc -b), lint, 197 unit tests, build and 68/68 browser tests, then CI green on main: vite 8 / vitest 5 / plugin-react 6, react-router 7, zod 4 + resolvers 7, supabase-js 2.120. `npm audit`: 24 -> 0. NOTE: my earlier ad-hoc `npx tsc --noEmit` did not check the app (project references); the real check is `npm run typecheck`. Not verified: supabase-js 2.120 and zod 4 against the real backend (auth/realtime/forms) - e2e uses a dummy Supabase URL.
 - Migration `notification_consent_log` applied to live. The `APP_URL` secret/redeploy of the dispatcher for the email footer is pending (owner sets APP_URL).
+
+### Release log: employee CSV import
+- Added `/employees/import` (permission `employee.manage`): template download, client-side parse and preview, per-row validation (ISO dates, duplicate employee numbers in file, department/position matched by name and never created), caps of 500 rows / 1 MB, sequential create via the existing service so RLS and validation apply, per-row result list.
+- `toCsv` now neutralises spreadsheet formulas in string cells (CSV injection in report exports).
+- Evidence: unit tests (employeeImport, csvImport, csv), typecheck, eslint, build clean. Not yet verified: a real import against a staging backend (no staging project); duplicate-against-database detection relies on the server rejecting the row.

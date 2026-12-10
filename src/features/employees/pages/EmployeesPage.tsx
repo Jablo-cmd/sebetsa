@@ -63,6 +63,14 @@ export function EmployeesPage() {
               Positions
             </Link>
             {canManage && organization && (
+              <Link
+                to="/employees/import"
+                className="focus-ring flex h-11 items-center rounded-lg px-3.5 text-sm font-medium text-content-secondary hover:bg-surface-sunken hover:text-content-primary"
+              >
+                Import CSV
+              </Link>
+            )}
+            {canManage && organization && (
               <div className="w-full sm:w-auto sm:min-w-[9rem]">
                 <Button type="button" onClick={() => setIsCreateOpen(true)}>
                   Add employee

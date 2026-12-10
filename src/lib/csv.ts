@@ -12,7 +12,11 @@ export interface CsvColumn<T> {
 }
 
 function escapeCsvCell(value: unknown): string {
-  const raw = value === null || value === undefined ? '' : String(value);
+  let raw = value === null || value === undefined ? '' : String(value);
+  // Spreadsheet-formula injection: a string cell starting with = + - @ (or a
+  // tab/CR) is executed by Excel/Sheets. Prefix with ' so it stays text.
+  // Numbers are exempt so negative amounts keep their sign.
+  if (typeof value === 'string' && /^[=+\-@\t\r]/.test(raw)) raw = `'${raw}`;
   if (/["\n,]/.test(raw)) {
     return `"${raw.replace(/"/g, '""')}"`;
   }

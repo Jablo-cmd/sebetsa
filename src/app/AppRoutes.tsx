@@ -69,6 +69,10 @@ const EmployeesPage = named(
   () => import('@/features/employees/pages/EmployeesPage'),
   'EmployeesPage',
 );
+const EmployeeImportPage = named(
+  () => import('@/features/employees/pages/EmployeeImportPage'),
+  'EmployeeImportPage',
+);
 const EmployeeProfilePage = named(
   () => import('@/features/employees/pages/EmployeeProfilePage'),
   'EmployeeProfilePage',
@@ -232,6 +236,10 @@ export function AppRoutes() {
               <Route element={<RequirePermission permission="employee.view" />}>
                 <Route path="/employees" element={<EmployeesPage />} />
                 <Route path="/employees/:id" element={<EmployeeProfilePage />} />
+              </Route>
+
+              <Route element={<RequirePermission permission="employee.manage" />}>
+                <Route path="/employees/import" element={<EmployeeImportPage />} />
               </Route>
 
               <Route element={<RequirePermission permission="department.view" />}>

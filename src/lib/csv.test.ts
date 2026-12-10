@@ -106,3 +106,14 @@ describe('parseCsv', () => {
     expect(parsed).toEqual([['Name', 'Note'], ...rows.map((r) => [r.name, r.note])]);
   });
 });
+
+describe('toCsv formula neutralisation', () => {
+  it('prefixes string cells that start with a formula character', () => {
+    const out = toCsv([{ a: '=SUM(A1)', b: '+1', c: '@x', d: '-2', e: 'ok' }], ['a', 'b', 'c', 'd', 'e'].map((key) => ({ key: key as 'a', header: key })));
+    expect(out.split('\r\n')[1]).toBe("'=SUM(A1),'+1,'@x,'-2,ok");
+  });
+  it('leaves real numbers alone', () => {
+    const out = toCsv([{ n: -5 }], [{ key: 'n', header: 'n' }]);
+    expect(out.split('\r\n')[1]).toBe('-5');
+  });
+});
