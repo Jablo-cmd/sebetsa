@@ -55,6 +55,14 @@ export const NAV_MODEL: NavGroupDef[] = [
     items: [
       { label: 'Dashboard', path: '/dashboard', icon: GridIcon, end: true },
       { label: 'Client Portal', path: '/portal', icon: BuildingIcon, permission: 'portal.view', end: true },
+      { label: 'Analytics & Revenue', path: '/platform/revenue', icon: ChartIcon, permission: 'platform.view', end: true },
+    ],
+  },
+  {
+    label: 'Customers',
+    items: [
+      { label: 'Organisations', path: '/organizations', icon: BuildingIcon, permission: 'platform.view', end: true },
+      { label: 'Onboarding', path: '/platform/onboarding', icon: ClipboardListIcon, permission: 'platform.view', end: true },
     ],
   },
   {
@@ -149,7 +157,6 @@ export const NAV_MODEL: NavGroupDef[] = [
     label: 'Administration',
     items: [
       { label: 'Users & Roles', path: '/users', icon: UsersIcon, permission: 'profile.manage_any' },
-      { label: 'Subscribers', path: '/organizations', icon: BuildingIcon, permission: 'platform.view' },
       { label: 'My Profile', path: '/my-profile', icon: UsersIcon },
     ],
   },

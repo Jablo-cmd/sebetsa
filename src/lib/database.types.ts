@@ -3444,6 +3444,42 @@ export type Database = {
       }
     }
     Functions: {
+      platform_overview: {
+        Args: { p_from: string; p_to: string }
+        Returns: Json
+      }
+      platform_revenue_series: {
+        Args: { p_from: string; p_to: string; p_grain?: string }
+        Returns: {
+          bucket: string
+          currency: string
+          invoiced: number
+          collected: number
+          refunds_reversals: number
+          waivers: number
+        }[]
+      }
+      platform_organizations: {
+        Args: {
+          p_search?: string | null
+          p_status?: string | null
+          p_payment?: string | null
+          p_onboarding?: string | null
+          p_sort?: string
+          p_dir?: string
+          p_limit?: number
+          p_offset?: number
+        }
+        Returns: Json
+      }
+      platform_organization_detail: {
+        Args: { p_organization_id: string }
+        Returns: Json
+      }
+      platform_set_organization_status: {
+        Args: { p_organization_id: string; p_status: string; p_reason: string }
+        Returns: Json
+      }
       accept_privacy_notice: {
         Args: { p_version: string }
         Returns: undefined
