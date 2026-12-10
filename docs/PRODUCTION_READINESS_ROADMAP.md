@@ -35,9 +35,9 @@ These need dashboard access or a production decision. Everything else proceeds w
 - [ ] Nine-role matrix (platform admin, org admin, ops manager, regional manager, site manager, supervisor, HR user, employee, client user) — DB vs UI, one source
 - [ ] Per-role UI pass against scoped RLS; fix name embeds that go blank
 - [x] `live_role_matrix.sql` (44 checks: platform-owner data boundary, ops manager, HR, privilege escalation via RPCs and direct profile edits, DELETE paths, append-only audit log, anon). Live rolled-back run: 44/44. Wired into the CI harness. Still open: storage objects, HR-domain tables (documents, reviews, training), notifications, realtime. Status: In review
-- [ ] SECURITY DEFINER review (search_path, authorization, tenant guard)
+- [x] SECURITY DEFINER review: all pin search_path, none anon-executable, all authenticated-callable ones contain an authorization check (heuristic). Status: In review
 - [ ] Site scope in `submit_procurement_request` and `report_incident`
-- [ ] Security headers in `vercel.json` (CSP tested against the real app)
+- [x] Security headers in `vercel.json` (CSP with the inline-theme-script hash, HSTS, Permissions-Policy, COOP); the ineffective `public/_headers` removed. Built app served with these headers: 0 CSP violations, e2e 68/68. Not tested against the real Supabase host. Status: In review
 - [ ] MFA enforcement for privileged roles, with a recovery path
 
 ## Phase 3 — Attendance and time integrity (F-06, F-07)
@@ -63,7 +63,7 @@ These need dashboard access or a production decision. Everything else proceeds w
 
 ## Phase 6 — Reliability and recovery (F-04, F-05)
 
-- [ ] Error boundary and error pages
+- [x] Route-level error boundary, recovery screen, global handlers, central `reportError`. Status: In review
 - [ ] Error tracking (needs O-6), structured logging, alerts
 - [ ] Backup/PITR confirmation (O-3), restore drill on staging (O-5), recorded RTO/RPO
 

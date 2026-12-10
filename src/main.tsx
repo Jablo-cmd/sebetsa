@@ -1,7 +1,10 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from '@/App';
+import { installGlobalErrorHandlers } from '@/lib/errorReporting';
 import '@/styles/index.css';
+
+installGlobalErrorHandlers();
 
 /**
  * After a new deploy, a tab that was opened before it still points at page
