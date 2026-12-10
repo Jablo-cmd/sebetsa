@@ -51,7 +51,10 @@ jobs:
           deno-version: v2.x
       - name: Type-check Edge Functions
         working-directory: supabase/functions
-        run: deno check notifications-dispatch/index.ts
+        run: deno check notifications-dispatch/index.ts notifications-dispatch/handler.test.ts
+      - name: Behavioural tests for Edge Functions
+        working-directory: supabase/functions
+        run: deno test notifications-dispatch/
       - name: Lint Edge Functions
         working-directory: supabase/functions
         run: deno lint
