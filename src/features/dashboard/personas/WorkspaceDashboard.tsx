@@ -11,7 +11,7 @@ import {
   type QuickAction,
 } from '@/features/dashboard/components/DashboardPrimitives';
 import { SetupChecklist } from '@/features/onboarding/components/SetupChecklist';
-import { OperationalExceptionsPanel } from '@/features/dashboard/components/OperationalExceptionsPanel';
+import { OwnerDashboard } from '@/features/ownerDashboard/components/OwnerDashboard';
 
 /**
  * Built entirely from the role's own resolved navigation — so it can only
@@ -55,7 +55,12 @@ export function WorkspaceDashboard() {
 
       {showSetup && tenant?.organization && user && <SetupChecklist tenantId={tenant.organization.id} profileId={user.id} />}
 
-      {showExceptions && tenant?.organization && <OperationalExceptionsPanel tenantId={tenant.organization.id} />}
+      {showExceptions && tenant?.organization && (
+        <OwnerDashboard
+          orgWide={user?.role === 'organization_administrator' || user?.role === 'operations_manager'}
+          canSeeSubscription={user?.role === 'organization_administrator'}
+        />
+      )}
 
       {!showExceptions && (
         <InfoPanel title="Your Workspace">

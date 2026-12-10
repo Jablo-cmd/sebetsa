@@ -156,6 +156,10 @@ const WorkforceDevelopmentPage = named(
   () => import('@/features/workforceDevelopment/pages/WorkforceDevelopmentPage'),
   'WorkforceDevelopmentPage',
 );
+const DrilldownPage = named(() => import('@/features/ownerDashboard/pages/DrilldownPage'), 'DrilldownPage');
+const AttendanceAttentionPage = named(() => import('@/features/ownerDashboard/pages/AttendanceAttentionPage'), 'AttendanceAttentionPage');
+const OwnerAnalyticsPage = named(() => import('@/features/ownerDashboard/pages/OwnerAnalyticsPage'), 'OwnerAnalyticsPage');
+const SubscriptionPage = named(() => import('@/features/ownerDashboard/pages/SubscriptionPage'), 'SubscriptionPage');
 const ReportsPage = named(() => import('@/features/reports/pages/ReportsPage'), 'ReportsPage');
 const TeamLeavePage = named(() => import('@/features/leave/pages/TeamLeavePage'), 'TeamLeavePage');
 const LeaveManagementPage = named(
@@ -225,6 +229,11 @@ export function AppRoutes() {
                   with no RequirePermission guard — every signed-in,
                   tenant-gated user may reach them. */}
               <Route path="/dashboard" element={<DashboardPage />} />
+              <Route element={<RequirePermission permission="reports.view" />}>
+                <Route path="/dashboard/details/:kind" element={<DrilldownPage />} />
+                <Route path="/dashboard/attendance" element={<AttendanceAttentionPage />} />
+                <Route path="/dashboard/analytics" element={<OwnerAnalyticsPage />} />
+              </Route>
               <Route path="/my-profile" element={<MyProfilePage />} />
               <Route path="/notifications" element={<NotificationsPage />} />
               <Route path="/notifications/settings" element={<NotificationSettingsPage />} />
@@ -240,6 +249,9 @@ export function AppRoutes() {
               {/* User & role administration — gated on profile.manage_any,
                   matching both the sidebar (see NAV_MODEL) and the page's
                   own canManageUsers() check. */}
+              <Route element={<RequirePermission permission="organization.manage" />}>
+                <Route path="/account/subscription" element={<SubscriptionPage />} />
+              </Route>
               <Route element={<RequirePermission permission="profile.manage_any" />}>
                 <Route path="/users" element={<UsersPage />} />
                 <Route path="/users/:id" element={<UserProfilePage />} />

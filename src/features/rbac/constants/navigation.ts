@@ -15,6 +15,7 @@ import {
   GridIcon,
   LayersIcon,
   UsersIcon,
+  WalletIcon,
 } from '@/components/ui/icons';
 
 export interface NavItemDef {
@@ -136,7 +137,10 @@ export const NAV_MODEL: NavGroupDef[] = [
   },
   {
     label: 'Insights',
-    items: [{ label: 'Reports', path: '/reports', icon: ChartIcon, permission: 'reports.view', end: true }],
+    items: [
+      { label: 'Reports & Analytics', path: '/dashboard/analytics', icon: ChartIcon, permission: 'reports.view', end: true },
+      { label: 'Reports', path: '/reports', icon: ChartIcon, permission: 'reports.view', end: true },
+    ],
   },
   {
     label: 'Communication',
@@ -149,6 +153,7 @@ export const NAV_MODEL: NavGroupDef[] = [
     label: 'Administration',
     items: [
       { label: 'Users & Roles', path: '/users', icon: UsersIcon, permission: 'profile.manage_any' },
+      { label: 'Subscription & Billing', path: '/account/subscription', icon: WalletIcon, permission: 'organization.manage', end: true, tenantOnly: true },
       { label: 'Subscribers', path: '/organizations', icon: BuildingIcon, permission: 'platform.view' },
       { label: 'My Profile', path: '/my-profile', icon: UsersIcon },
     ],
