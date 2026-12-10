@@ -3733,6 +3733,30 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      owner_dashboard_summary: {
+        Args: { p_date?: string }
+        Returns: Json
+      }
+      owner_dashboard_sites: {
+        Args: { p_date?: string; p_search?: string; p_status?: string; p_limit?: number; p_offset?: number }
+        Returns: Json
+      }
+      owner_attendance_attention: {
+        Args: { p_date?: string; p_limit?: number; p_offset?: number }
+        Returns: Json
+      }
+      owner_dashboard_trends: {
+        Args: { p_from: string; p_to: string; p_grain?: string }
+        Returns: Json
+      }
+      owner_dashboard_drilldown: {
+        Args: { p_kind: string; p_date?: string; p_limit?: number; p_offset?: number }
+        Returns: Json
+      }
+      my_organization_subscription: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_operational_metrics: {
         Args: { p_tenant_id: string; p_period_start: string; p_period_end: string }
         Returns: {

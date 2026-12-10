@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { SUMMARY } from './utils/ownerDashboardData';
 import { seedSebetsaSession } from './utils/sebetsaAuth';
 import { SEBETSA_TENANT_ID, buildOrganizationRow, buildProfileRow, fulfillJson } from './utils/sebetsaData';
 
@@ -42,6 +43,8 @@ test('operations_manager sees real operational exceptions on their dashboard', a
     const path = new URL(route.request().url()).pathname;
     if (path.endsWith('/organizations')) return fulfillJson(route, buildOrganizationRow({ tenant_id: SEBETSA_TENANT_ID }));
     if (path.endsWith('/profiles')) return fulfillJson(route, buildProfileRow({ role: 'operations_manager' }));
+    if (path.includes('/rpc/owner_dashboard_summary')) return fulfillJson(route, SUMMARY);
+    if (path.includes('/rpc/owner_dashboard_sites')) return fulfillJson(route, { total: 0, limit: 10, offset: 0, rows: [] });
     if (path.includes('/rpc/get_operational_metrics')) return fulfillJson(route, [METRICS_ROW]);
     if (route.request().method() === 'GET') return fulfillJson(route, []);
     return fulfillJson(route, {});
@@ -49,9 +52,10 @@ test('operations_manager sees real operational exceptions on their dashboard', a
 
   await page.goto('/dashboard');
   await expect(page.getByText(/Welcome/)).toBeVisible();
-  await expect(page.getByText('Open incidents')).toBeVisible();
-  await expect(page.getByText('1 critical')).toBeVisible();
-  await expect(page.getByText('Overdue tasks')).toBeVisible();
+  const figures = page.getByRole('list', { name: 'Key figures' });
+  await expect(figures.getByText('Open incidents')).toBeVisible();
+  await expect(figures.getByText(/1 critical/)).toBeVisible();
+  await expect(figures.getByText('Overdue tasks')).toBeVisible();
 });
 
 test('an employee sees the simpler workspace dashboard, not tenant-wide exceptions', async ({ page }) => {
@@ -78,6 +82,8 @@ test('Dashboard has no serious/critical accessibility violations for a managemen
     const path = new URL(route.request().url()).pathname;
     if (path.endsWith('/organizations')) return fulfillJson(route, buildOrganizationRow());
     if (path.endsWith('/profiles')) return fulfillJson(route, buildProfileRow({ role: 'hr_user' }));
+    if (path.includes('/rpc/owner_dashboard_summary')) return fulfillJson(route, SUMMARY);
+    if (path.includes('/rpc/owner_dashboard_sites')) return fulfillJson(route, { total: 0, limit: 10, offset: 0, rows: [] });
     if (path.includes('/rpc/get_operational_metrics')) return fulfillJson(route, [METRICS_ROW]);
     if (route.request().method() === 'GET') return fulfillJson(route, []);
     return fulfillJson(route, {});
