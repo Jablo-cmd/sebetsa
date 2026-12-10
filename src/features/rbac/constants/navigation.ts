@@ -52,7 +52,10 @@ export interface NavGroupDef {
 export const NAV_MODEL: NavGroupDef[] = [
   {
     label: 'Overview',
-    items: [{ label: 'Dashboard', path: '/dashboard', icon: GridIcon, end: true }],
+    items: [
+      { label: 'Dashboard', path: '/dashboard', icon: GridIcon, end: true },
+      { label: 'Client Portal', path: '/portal', icon: BuildingIcon, permission: 'portal.view', end: true },
+    ],
   },
   {
     label: 'Organisation',

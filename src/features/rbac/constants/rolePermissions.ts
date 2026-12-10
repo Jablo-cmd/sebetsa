@@ -243,5 +243,5 @@ export const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     'reports.export',
   ],
   employee: ['scheduling.view', 'availability.view', 'attendance.view', 'task.view', 'leave.view', 'document.view', 'incident.view', 'procurement.view', 'development.view'],
-  client_user: [],
+  client_user: ['portal.view'],
 };

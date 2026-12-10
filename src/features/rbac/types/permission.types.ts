@@ -6,6 +6,7 @@ export type Permission =
   | 'organization.view'
   | 'organization.manage'
   | 'platform.view'
+  | 'portal.view'
   | 'profile.view_own'
   | 'profile.update_own'
   | 'profile.view_any'

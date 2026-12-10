@@ -8,7 +8,7 @@ Verdict unchanged: **ready for a controlled pilot, not for open commercial launc
 
 | Category | Baseline | Now | Why it moved | What still holds it back |
 |---|---:|---:|---|---|
-| Product proposition | 7/10 | 7/10 | No change | Client portal not built |
+| Product proposition | 7/10 | 7/10 | No change | Client portal is read-only and unverified in a browser |
 | Functional completeness | 10/15 | 12/15 | CSV import, ledger refund/waiver/reversal screens, notification settings and admin delivery view, privacy notice | No onboarding wizard or client portal; earlier-month ledger not browsable |
 | Architecture and maintainability | 7/10 | 8/10 | All major dependencies upgraded, 0 `npm audit` vulnerabilities, real `tsc -b` gate | Service layer untested against a real backend |
 | Security and tenant isolation | 15/20 | 17/20 | Scope-aware RLS (118 checks), 44-check role matrix, site scope on incident/procurement RPCs, CSP/HSTS live, CSV formula neutralising, MFA code ready | 0 of 3 privileged accounts have MFA, so enforcement is off; leaked-password protection off; no server-side aal2; storage, HR tables and realtime not in the role tests |

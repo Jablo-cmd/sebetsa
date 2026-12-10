@@ -131,7 +131,7 @@ describe('resolveNavForRole', () => {
   it('gives a client_user a minimal honest nav', () => {
     const l = labels('client_user');
     expect(l.sort()).toEqual(
-      ['Dashboard', 'My Schedule', 'Notifications', 'Notification Preferences', 'My Profile'].sort(),
+      ['Dashboard', 'Client Portal', 'My Schedule', 'Notifications', 'Notification Preferences', 'My Profile'].sort(),
     );
   });
 

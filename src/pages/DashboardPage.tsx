@@ -1,3 +1,4 @@
+import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/context/authContext';
 import { useProfile } from '@/features/profile/context/profileContext';
 import { rbacService } from '@/features/rbac/services/rbacService';
@@ -18,6 +19,10 @@ export function DashboardPage() {
   const { user } = useAuth();
   const { profile } = useProfile();
   const isPlatformLevel = rbacService.can(user?.role ?? null, 'platform.view');
+
+  if (user?.role === 'client_user') {
+    return <Navigate to="/portal" replace />;
+  }
 
   if (isPlatformLevel) {
     return (
