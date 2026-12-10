@@ -174,3 +174,10 @@ These need dashboard access or a production decision. Everything else proceeds w
 - Organisation administrators see a "Getting started (n of 5)" card on the dashboard: add a client, a site, a contract, employees (add or CSV import), and invite a manager. Each step is done when at least one record exists (head-only counts, subject to RLS), so progress can never drift from the data. The card disappears when all five are done, and stays hidden if the counts cannot be read.
 - Evidence: 4 unit tests for step order, done-state and completion; typecheck, eslint, unit suite (251) and build clean.
 - Not verified: rendered against a real new organisation in a browser (no staging). This is a checklist, not a guided wizard; there is still no automated provisioning of a new customer organisation.
+
+
+## Platform Owner Command Centre (branch `claude/platform-owner-command-centre`)
+
+- [x] Phase 1: overview KPIs, revenue analytics, organisation list/detail, suspend/reactivate (audited), onboarding view. Automated tests passed; not staging-verified, not deployed. See `docs/PLATFORM_OWNER_DASHBOARD.md`.
+- [ ] Server-side enforcement of organisation suspension (needs owner approval)
+- [ ] Plans table, cancellation date (churn), support ticket system, health monitoring, security centre, settings/flags: need data models or infrastructure first

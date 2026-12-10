@@ -56,9 +56,13 @@ const MfaChallengePage = named(
 );
 const DashboardPage = named(() => import('@/pages/DashboardPage'), 'DashboardPage');
 const MyProfilePage = named(() => import('@/pages/MyProfilePage'), 'MyProfilePage');
-const OrganizationsPage = named(
-  () => import('@/features/tenant/pages/OrganizationsPage'),
-  'OrganizationsPage',
+const PlatformOrganizationsPage = named(
+  () => import('@/features/platformAdmin/pages/PlatformOrganizationsPage'),
+  'PlatformOrganizationsPage',
+);
+const RevenueAnalyticsPage = named(
+  () => import('@/features/platformAdmin/pages/RevenueAnalyticsPage'),
+  'RevenueAnalyticsPage',
 );
 const UsersPage = named(() => import('@/features/users/pages/UsersPage'), 'UsersPage');
 const UserProfilePage = named(
@@ -243,7 +247,9 @@ export function AppRoutes() {
               <Route path="/schedule/mine" element={<MySchedulePage />} />
 
               <Route element={<RequirePermission permission="platform.view" />}>
-                <Route path="/organizations" element={<OrganizationsPage />} />
+                <Route path="/organizations" element={<PlatformOrganizationsPage />} />
+                <Route path="/platform/onboarding" element={<PlatformOrganizationsPage mode="onboarding" />} />
+                <Route path="/platform/revenue" element={<RevenueAnalyticsPage />} />
               </Route>
 
               {/* User & role administration — gated on profile.manage_any,

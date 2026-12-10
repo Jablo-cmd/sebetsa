@@ -116,6 +116,15 @@ describe('resolveNavForRole', () => {
     }
   });
 
+  it('restricts the customer and revenue sections to platform admins', () => {
+    for (const label of ['Organisations', 'Onboarding', 'Analytics & Revenue']) {
+      expect(labels('platform_administrator')).toContain(label);
+      for (const role of ['organization_administrator', 'operations_manager', 'regional_manager', 'site_manager', 'supervisor', 'hr_user', 'employee', 'client_user'] as const) {
+        expect(labels(role)).not.toContain(label);
+      }
+    }
+  });
+
   it('shows Subscription & Billing only to the organisation administrator, never the platform owner or staff', () => {
     expect(labels('organization_administrator')).toContain('Subscription & Billing');
     for (const role of ['platform_administrator', 'operations_manager', 'regional_manager', 'site_manager', 'supervisor', 'hr_user', 'employee', 'client_user'] as const) {
@@ -128,11 +137,6 @@ describe('resolveNavForRole', () => {
     expect(labels('supervisor')).toContain('Reports & Analytics');
     expect(labels('employee')).not.toContain('Reports & Analytics');
     expect(labels('client_user')).not.toContain('Reports & Analytics');
-  });
-
-  it('restricts Subscribers to platform admins', () => {
-    expect(labels('platform_administrator')).toContain('Subscribers');
-    expect(labels('organization_administrator')).not.toContain('Subscribers');
   });
 
   it('shows the platform owner no organization-level modules', () => {

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ErrorAlert } from '@/components/ui/ErrorAlert';
-import { StatPanel, InfoPanel, EmptyPanelMessage } from '@/features/dashboard/components/DashboardPrimitives';
+import { InfoPanel, EmptyPanelMessage } from '@/features/dashboard/components/DashboardPrimitives';
 import { platformService } from '@/features/platform/services/platformService';
 import type { CommandCenter as CommandCenterData } from '@/features/platform/services/platformService';
+import { OverviewKpis } from '@/features/platformAdmin/components/OverviewKpis';
 import { OnlineBadge } from '@/features/platform/components/OnlineBadge';
 import { usePresence } from '@/features/platform/hooks/usePresence';
 import { getDbErrorMessage } from '@/lib/dbErrors';
@@ -50,19 +51,7 @@ export function CommandCenter() {
     <>
       <ErrorAlert message={error} />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <StatPanel label="Subscribed companies" value={data?.subscribers.total} caption={`${data?.subscribers.newThisMonth ?? 0} new this month`} to="/organizations" isLoading={loading} />
-        <StatPanel label="Active" value={data?.subscribers.active} caption={`${data?.subscribers.pending ?? 0} pending activation`} to="/organizations" isLoading={loading} />
-        <StatPanel
-          label="Paid this month"
-          value={data ? `${data.billing.paidThisMonth}` : undefined}
-          caption={data ? `of ${data.billing.billable} billable companies` : ''}
-          to="/organizations"
-          isLoading={loading}
-        />
-        <StatPanel label="Not yet paid" value={data?.billing.unpaidThisMonth} caption="This month's subscription" to="/organizations" isLoading={loading} />
-        <StatPanel label="On trial" value={data?.billing.trialing} caption={`${data?.billing.pastDue ?? 0} past due`} to="/organizations" isLoading={loading} />
-      </div>
+      <OverviewKpis />
 
       <InfoPanel title={`Using the platform right now (${online.length})`}>
         {online.length > 0 ? (
