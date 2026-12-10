@@ -163,3 +163,9 @@ These need dashboard access or a production decision. Everything else proceeds w
 - No migration: the existing scope-aware RLS already limits a client user to their own client's records. This was proved first with a new suite, `live_client_portal.sql` (26 checks): own client only for sites, contracts, SLA definitions, measurements and client row; an unlinked client user sees nothing; no access to employees, tasks, incidents, shifts, assignments, attendance, leave, procurement, assets, notification deliveries, billing tables or the audit log; only their own profile; cannot compute SLA measurements or edit their site.
 - Evidence: 26/26 database checks, full harness green, 4 unit tests for SLA status, nav test updated, typecheck/eslint/build clean.
 - Not verified: the page against live data in a browser (no client account exists on live and no staging). Not built: contract documents, incident visibility, service requests, invitations/onboarding for client users.
+
+### Release log: performance review (2026-12-10)
+- Supabase performance advisor on live: no unindexed foreign keys, no RLS `auth.*` re-evaluation warnings, no duplicate or multiple-permissive-policy warnings. The only finding class is 145 "unused index" notices (INFO).
+- Decision: no indexes dropped. The live database holds almost no data and the app has had almost no traffic, so "never used" says nothing yet; these are the foreign-key and tenant indexes that policies and joins need once real volume arrives. Re-run the advisor after a month of production use before removing anything.
+- Front end: routes are lazy-loaded; the entry bundle is 193 kB raw (about 64 kB gzipped) and the largest route chunk is 17 kB. No change needed.
+- Not done: query-plan review under realistic data volumes and an N+1 audit of list pages. Both need a seeded staging project to be meaningful.
