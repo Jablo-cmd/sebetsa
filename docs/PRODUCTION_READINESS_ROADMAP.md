@@ -34,7 +34,7 @@ These need dashboard access or a production decision. Everything else proceeds w
 
 - [ ] Nine-role matrix (platform admin, org admin, ops manager, regional manager, site manager, supervisor, HR user, employee, client user) — DB vs UI, one source
 - [ ] Per-role UI pass against scoped RLS; fix name embeds that go blank
-- [ ] Extend the scope test: UPDATE/DELETE, HR tables, storage, notifications, audit_log, hr_user, operations_manager, platform admin
+- [x] `live_role_matrix.sql` (44 checks: platform-owner data boundary, ops manager, HR, privilege escalation via RPCs and direct profile edits, DELETE paths, append-only audit log, anon). Live rolled-back run: 44/44. Wired into the CI harness. Still open: storage objects, HR-domain tables (documents, reviews, training), notifications, realtime. Status: In review
 - [ ] SECURITY DEFINER review (search_path, authorization, tenant guard)
 - [ ] Site scope in `submit_procurement_request` and `report_incident`
 - [ ] Security headers in `vercel.json` (CSP tested against the real app)

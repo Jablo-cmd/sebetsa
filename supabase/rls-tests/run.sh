@@ -61,16 +61,18 @@ for test_file in "$SCRIPT_DIR"/tests/*.test.sql; do
   psql_exec < "$test_file"
 done
 
-# Scope-isolation suite (two tenants, every operational role). It is one DO
-# block that always ends by raising, so it leaves nothing behind. CI fails if
-# it never reaches its SUMMARY line or reports any failure.
-echo "Testing live_scope_isolation.sql"
-SCOPE_OUT=$(psql_exec < "$SCRIPT_DIR/live_scope_isolation.sql" 2>&1 || true)
-echo "$SCOPE_OUT"
-if ! echo "$SCOPE_OUT" | grep -q "SUMMARY: [0-9]* passed, 0 failed"; then
-  echo "SCOPE ISOLATION SUITE FAILED (see report above)"
-  exit 1
-fi
+# Scope and role suites. Each is one DO block that always ends by raising, so
+# it leaves nothing behind. CI fails if a suite never reaches its SUMMARY line
+# or reports any failure.
+for suite in live_scope_isolation.sql live_role_matrix.sql; do
+  echo "Testing $suite"
+  SUITE_OUT=$(psql_exec < "$SCRIPT_DIR/$suite" 2>&1 || true)
+  echo "$SUITE_OUT"
+  if ! echo "$SUITE_OUT" | grep -q "SUMMARY: [0-9]* passed, 0 failed"; then
+    echo "$suite FAILED (see report above)"
+    exit 1
+  fi
+done
 
 psql_exec -c "select name, passed, detail from test_util.results order by id;"
 FAIL_COUNT=$(psql_exec -t -A -c "select count(*) from test_util.results where not passed;")
