@@ -3399,6 +3399,22 @@ export type Database = {
       }
     }
     Functions: {
+      admin_notification_delivery_status: {
+        Args: { p_status?: string | null; p_limit?: number }
+        Returns: {
+          id: string
+          created_at: string
+          channel: string
+          status: string
+          attempts: number
+          error_code: string | null
+          scheduled_for: string
+          sent_at: string | null
+          notification_type: string
+          notification_title: string
+          recipient_name: string
+        }[]
+      }
       platform_record_transaction: {
         Args: {
           p_organization_id: string

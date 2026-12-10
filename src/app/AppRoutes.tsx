@@ -174,6 +174,10 @@ const NotificationSettingsPage = named(
   () => import('@/features/notifications/pages/NotificationSettingsPage'),
   'NotificationSettingsPage',
 );
+const DeliveryStatusPage = named(
+  () => import('@/features/notifications/pages/DeliveryStatusPage'),
+  'DeliveryStatusPage',
+);
 const RegionsPage = named(() => import('@/features/orgStructure/pages/RegionsPage'), 'RegionsPage');
 const RegionDetailPage = named(
   () => import('@/features/orgStructure/pages/RegionDetailPage'),
@@ -238,6 +242,9 @@ export function AppRoutes() {
                 <Route path="/employees/:id" element={<EmployeeProfilePage />} />
               </Route>
 
+              <Route element={<RequirePermission permission="organization.manage" />}>
+                <Route path="/notifications/delivery" element={<DeliveryStatusPage />} />
+              </Route>
               <Route element={<RequirePermission permission="employee.manage" />}>
                 <Route path="/employees/import" element={<EmployeeImportPage />} />
               </Route>

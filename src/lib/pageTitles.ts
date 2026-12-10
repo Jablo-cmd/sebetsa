@@ -22,6 +22,7 @@ const PAGE_TITLES: Array<[string, PageTitleEntry]> = [
   ['/employees/departments', { title: 'Departments', section: 'Workforce' }],
   ['/employees', { title: 'Employees', section: 'Workforce' }],
   ['/attendance', { title: 'Attendance', section: 'Operations' }],
+  ['/notifications/delivery', { title: 'Notification Delivery', section: 'Communication' }],
   ['/notifications/settings', { title: 'Notification Preferences', section: 'Communication' }],
   ['/notifications', { title: 'Notifications', section: 'Communication' }],
 ];

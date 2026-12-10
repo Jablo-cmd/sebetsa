@@ -130,3 +130,9 @@ These need dashboard access or a production decision. Everything else proceeds w
 ### Release log: dispatcher v3
 - `notifications-dispatch` redeployed (v3, verify_jwt off, own secret check) so live matches the repo (email settings footer via `APP_URL`). Verified live: POST without secret 401, GET 405, wrong secret 401. Still inert: no dispatch secret, provider keys or `APP_URL` are set, so nothing can be sent.
 - Next design item: admin delivery-status view. `notification_deliveries` has no organisation column and only an own-row select policy, so it needs an org-scoped, destination-redacting RPC (reviewed migration + RLS tests) rather than a broad grant.
+
+### Release log: admin notification delivery status
+- Migration `20261210170000_admin_notification_delivery_status.sql` (applied live): `admin_notification_delivery_status(status, limit)`, SECURITY DEFINER, org-wide roles only (organization_administrator, operations_manager) and own tenant only; no destinations returned; provider error reduced to its code. anon has no execute.
+- Page `/notifications/delivery` (permission `organization.manage`) with status filter.
+- Evidence: new RLS suite `live_delivery_status.sql` 9/9 (cross-org isolation, status filter, no phone/email/provider text leaked, employee and HR refused, anon revoked, input validation); full local harness green; typecheck, eslint, unit tests, build clean.
+- Not verified: page rendered against live data (no deliveries exist yet; nothing is dispatching).
