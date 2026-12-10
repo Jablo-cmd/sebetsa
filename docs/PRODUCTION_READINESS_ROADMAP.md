@@ -136,3 +136,8 @@ These need dashboard access or a production decision. Everything else proceeds w
 - Page `/notifications/delivery` (permission `organization.manage`) with status filter.
 - Evidence: new RLS suite `live_delivery_status.sql` 9/9 (cross-org isolation, status filter, no phone/email/provider text leaked, employee and HR refused, anon revoked, input validation); full local harness green; typecheck, eslint, unit tests, build clean.
 - Not verified: page rendered against live data (no deliveries exist yet; nothing is dispatching).
+
+### Release log: site scope on incident and procurement RPCs
+- Migration `20261210180000_site_scope_incident_procurement_rpcs.sql` (applied live): `report_incident` and `submit_procurement_request` now refuse a site outside the caller's scope (org-wide roles and platform admin exempt; omitting the site is still allowed). Grants unchanged (anon none, authenticated execute), verified live.
+- Evidence: new suite `live_site_scope_rpcs.sql` 8/8; legacy compliance and procurement suites still pass; full harness green.
+- Behaviour change to note: an employee covering a site they are not assigned to must omit the site or be assigned first. HR users are also not exempt.
