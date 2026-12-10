@@ -13,6 +13,8 @@
 --   20261207165314 subscriptions_billable_units             -> 20261207200000
 --   20261207165600 platform_command_center                  -> 20261207210000
 --   20261207170425 organization_presence                    -> 20261207220000
+--   20261210093806 revoke_anon_privileges                   -> 20261210090000
+--   20261210093813 storage_bucket_limits                    -> 20261210090100
 --   (new row)      platform_admin_update_organizations      -> 20261207170000
 --                  (the organizations_update_by_platform_admin policy already exists live)
 --
@@ -26,11 +28,13 @@ delete from supabase_migrations.schema_migrations where version = '2026120716491
 update supabase_migrations.schema_migrations set version = '20261207200000' where version = '20261207165314' and name = 'subscriptions_billable_units';
 update supabase_migrations.schema_migrations set version = '20261207210000' where version = '20261207165600' and name = 'platform_command_center';
 update supabase_migrations.schema_migrations set version = '20261207220000' where version = '20261207170425' and name = 'organization_presence';
+update supabase_migrations.schema_migrations set version = '20261210090000' where version = '20261210093806' and name = 'revoke_anon_privileges';
+update supabase_migrations.schema_migrations set version = '20261210090100' where version = '20261210093813' and name = 'storage_bucket_limits';
 insert into supabase_migrations.schema_migrations (version, name)
 values ('20261207170000', 'platform_admin_update_organizations')
 on conflict (version) do nothing;
 
--- Expect 8 rows from 20261207150000 onward, matching supabase/migrations.
+-- Expect 10 rows from 20261207150000 onward, matching supabase/migrations.
 select version, name from supabase_migrations.schema_migrations where version >= '20261207150000' order by version;
 
 commit;
