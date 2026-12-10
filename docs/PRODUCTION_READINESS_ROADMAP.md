@@ -101,3 +101,8 @@ These need dashboard access or a production decision. Everything else proceeds w
 - [x] `docs/POPIA_DRAFTS.md`: data inventory from the schema, sub-processors, 9 gaps found, privacy-notice and breach outlines. DRAFT; **needs attorney / Information Officer review**. Status: In review (legal)
 - [x] `docs/ONLINE_ONLY_DECISION.md`: no offline support claimed (no service worker exists). Status: Done
 - [ ] Retention/erasure, subject-access export, consent log and unsubscribe, first-login notice (engineering follow-ups in POPIA_DRAFTS §8)
+
+## Phase 8 — Per-role UI verification
+
+- [x] Name-embed concern checked: both embeds (`attendanceService.getSiteRoster`, `teamService.getTeamMembers`) read `employees`, which scoped roles can see for their own site/team via `employee_in_my_scope`. Added 3 checks to the scope suite (118/118 locally): supervisor and site manager roster joins return named employees at their own site; nothing at another site. Team members outside a manager's scope render a blank name (graceful `''` fallback, by design). Status: In review
+- [ ] Browser-level pass per role against a seeded staging project (needs staging, O-5): not possible against the live tenant without real users
