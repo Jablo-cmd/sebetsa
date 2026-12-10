@@ -2,7 +2,7 @@
 
 Living checklist. An item is **Done** only when its acceptance criteria were demonstrated (evidence linked in
 `PRODUCTION_READINESS_REPORT.md`). Code written but not yet demonstrated is **In review**.
-Baseline: 56/100 on 2026-12-10 (see the verification audit; findings F-01..F-24).
+Baseline: 56/100 on 2026-12-10 (see the verification audit; findings F-01..F-24). Re-scored 68/100 on 2026-12-10, see the report.
 
 Status key: Done · In review · In progress · Todo · Blocked (needs owner action)
 
@@ -152,3 +152,8 @@ These need dashboard access or a production decision. Everything else proceeds w
 - Screen limits (refund up to net received, waiver up to the outstanding balance, one reversal per payment) mirror `platform_record_transaction`; the database remains the enforcing boundary (covered by `live_billing_ledger.sql`, 15 checks).
 - Evidence: 10 new unit tests for the rules and amount validation; typecheck, eslint, unit suite and build clean.
 - Not verified: the screen against the live ledger in a browser (no staging; the platform account is the owner's). Only the current month is shown; earlier months are not yet browsable.
+
+### Release log: privacy notice acknowledgement
+- Migration `20261210190000_privacy_notice_acceptances.sql` (applied live): append-only `privacy_notice_acceptances`, written only by `accept_privacy_notice(version)` for the caller; anon has no execute; forced RLS.
+- `/privacy-notice` page and a gate in `ProtectedRoute`, controlled by build flag `VITE_REQUIRE_PRIVACY_ACK` (OFF). The gate fails open on any lookup error. The page text is a placeholder: counsel's notice must replace it, and `PRIVACY_NOTICE_VERSION` bumped, before the flag is turned on.
+- Evidence: `live_privacy_notice.sql` 11/11, full harness green, 4 unit tests for the gate rule, typecheck/eslint/build clean. Not browser-verified.
