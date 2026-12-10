@@ -245,6 +245,28 @@ begin
    || pg_temp.chk('platform owner is refused', pg_temp.j(u_plat,'platform_administrator','public.owner_dashboard_summary()','{workforce}'), 'error=42501')
    || pg_temp.chk('platform owner cannot read a tenant subscription through this function', pg_temp.j(u_plat,'platform_administrator','public.my_organization_subscription()','{subscription}'), 'error=42501');
 
+  -- ---- drill-downs behind the cards ----
+  report := report
+   || pg_temp.chk('drilldown: overdue tasks lists the overdue task', pg_temp.j(u_oa,'organization_administrator',format('public.owner_dashboard_drilldown(%L, %L)','tasks_overdue',d),'{total}'), '1')
+   || pg_temp.chk('drilldown: overdue task row names the task', pg_temp.j(u_oa,'organization_administrator',format('public.owner_dashboard_drilldown(%L, %L)','tasks_overdue',d),'{rows,0,title}'), 'open overdue')
+   || pg_temp.chk('drilldown: overdue task row names employee and site', pg_temp.j(u_oa,'organization_administrator',format('public.owner_dashboard_drilldown(%L, %L)','tasks_overdue',d),'{rows,0,subtitle}'), 'Ann One · Alpha')
+   || pg_temp.chk('drilldown: outstanding excludes cancelled', pg_temp.j(u_oa,'organization_administrator',format('public.owner_dashboard_drilldown(%L, %L)','tasks_outstanding',d),'{total}'), '2')
+   || pg_temp.chk('drilldown: expiring contracts', pg_temp.j(u_oa,'organization_administrator',format('public.owner_dashboard_drilldown(%L, %L)','contracts_expiring',d),'{total}'), '1')
+   || pg_temp.chk('drilldown: expiring contract links to its page', left(pg_temp.j(u_oa,'organization_administrator',format('public.owner_dashboard_drilldown(%L, %L)','contracts_expiring',d),'{rows,0,href}'), 11), '/contracts/')
+   || pg_temp.chk('drilldown: expired contracts', pg_temp.j(u_oa,'organization_administrator',format('public.owner_dashboard_drilldown(%L, %L)','contracts_expired',d),'{total}'), '2')
+   || pg_temp.chk('drilldown: open incidents (own tenant only)', pg_temp.j(u_oa,'organization_administrator','public.owner_dashboard_drilldown(''incidents_open'')','{total}'), '2')
+   || pg_temp.chk('drilldown: pending leave', pg_temp.j(u_oa,'organization_administrator','public.owner_dashboard_drilldown(''leave_pending'')','{total}'), '1')
+   || pg_temp.chk('drilldown: expiring documents', pg_temp.j(u_oa,'organization_administrator',format('public.owner_dashboard_drilldown(%L, %L)','documents_expiring',d),'{total}'), '1')
+   || pg_temp.chk('drilldown: low stock', pg_temp.j(u_oa,'organization_administrator','public.owner_dashboard_drilldown(''low_stock'')','{total}'), '1')
+   || pg_temp.chk('drilldown: assets needing attention', pg_temp.j(u_oa,'organization_administrator','public.owner_dashboard_drilldown(''assets_attention'')','{total}'), '3')
+   || pg_temp.chk('drilldown: employees without assignment', pg_temp.j(u_oa,'organization_administrator',format('public.owner_dashboard_drilldown(%L, %L)','employees_no_assignment',d),'{total}'), '1')
+   || pg_temp.chk('drilldown: unknown kind rejected', pg_temp.j(u_oa,'organization_administrator','public.owner_dashboard_drilldown(''x; drop table tasks'')','{total}'), 'error=22023')
+   || pg_temp.chk('drilldown: oversized page rejected', pg_temp.j(u_oa,'organization_administrator','public.owner_dashboard_drilldown(''tasks_overdue'', null, 1000)','{total}'), 'error=22023')
+   || pg_temp.chk('drilldown: org B sees none of A''s records', pg_temp.j(u_ob,'organization_administrator',format('public.owner_dashboard_drilldown(%L, %L)','tasks_overdue',d),'{rows,0,title}'), 'other tenant')
+   || pg_temp.chk('drilldown: supervisor limited to their scope', pg_temp.j(u_sup,'supervisor','public.owner_dashboard_drilldown(''incidents_open'')','{total}'), '1')
+   || pg_temp.chk('drilldown: employee sees no contracts', pg_temp.j(u_emp,'employee',format('public.owner_dashboard_drilldown(%L, %L)','contracts_active',d),'{total}'), '0')
+   || pg_temp.chk('drilldown: platform owner refused', pg_temp.j(u_plat,'platform_administrator','public.owner_dashboard_drilldown(''tasks_overdue'')','{total}'), 'error=42501');
+
   -- anon cannot execute
   set local role anon;
   begin perform public.owner_dashboard_summary(); r := 'allowed'; exception when others then r := sqlstate; end;

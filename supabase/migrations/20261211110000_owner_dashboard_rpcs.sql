@@ -440,6 +440,122 @@ begin
 end;
 $$;
 
+-- Drill-down behind every dashboard card: the actual records, paginated, each
+-- with a link to its page. SECURITY INVOKER, so a supervisor's drill-down lists
+-- only what their own RLS lets them read.
+create or replace function public.owner_dashboard_drilldown(p_kind text, p_date date default null, p_limit int default 25, p_offset int default 0)
+returns jsonb
+language plpgsql stable security invoker
+set search_path = public, pg_temp
+as $$
+declare
+  v_tenant uuid := public.current_tenant_id();
+  v_tz text; v_today date; v_start timestamptz; v_end timestamptz; v_now timestamptz := now(); v_soon date;
+  v_total bigint; v_rows jsonb;
+begin
+  if v_tenant is null or public.is_platform_admin() then
+    raise exception 'not available for this account' using errcode = '42501';
+  end if;
+  if p_kind not in ('tasks_outstanding','tasks_overdue','tasks_awaiting_verification','tasks_due_today','tasks_completed_today',
+      'incidents_open','incidents_high','incidents_awaiting_investigation','incidents_awaiting_resolution',
+      'contracts_active','contracts_pending','contracts_expiring','contracts_expired',
+      'compliance_expiring','compliance_expired','documents_expiring','documents_expired',
+      'leave_pending','employees_no_assignment','employees_on_leave','assets_attention','procurement_outstanding','low_stock') then
+    raise exception 'unknown drill-down' using errcode = '22023';
+  end if;
+  if p_limit < 1 or p_limit > 100 or p_offset < 0 then raise exception 'invalid paging' using errcode = '22023'; end if;
+  select coalesce(timezone, 'Africa/Johannesburg') into v_tz from public.organizations where id = v_tenant;
+  v_tz := coalesce(v_tz, 'Africa/Johannesburg');
+  v_today := coalesce(p_date, (v_now at time zone v_tz)::date);
+  v_start := v_today::timestamp at time zone v_tz;
+  v_end := (v_today + 1)::timestamp at time zone v_tz;
+  v_soon := v_today + 30;
+
+  with u(id, title, subtitle, due, severity, href) as (
+  select t.id, t.title,
+         concat_ws(' · ', nullif(trim(coalesce(e.first_name, '') || ' ' || coalesce(e.last_name, '')), ''), st.name),
+         t.due_at, case t.priority when 'urgent' then 'critical' when 'high' then 'high' else null end, '/tasks/management'
+    from public.tasks t
+    left join public.employees e on e.id = t.assignee_id
+    left join public.sites st on st.id = t.site_id
+   where t.tenant_id = v_tenant and (
+        (p_kind = 'tasks_outstanding' and t.status in ('open', 'in_progress', 'escalated'))
+     or (p_kind = 'tasks_overdue' and t.status in ('open', 'in_progress', 'escalated') and t.due_at < v_now)
+     or (p_kind = 'tasks_awaiting_verification' and t.status = 'completed')
+     or (p_kind = 'tasks_due_today' and t.status <> 'cancelled' and t.due_at >= v_start and t.due_at < v_end)
+     or (p_kind = 'tasks_completed_today' and t.status in ('completed', 'verified') and t.completed_at >= v_start and t.completed_at < v_end))
+  union all
+  select i.id, i.reference_number || ' · ' || replace(i.category::text, '_', ' '), st.name, i.occurred_at, i.severity::text, '/incidents'
+    from public.incidents i left join public.sites st on st.id = i.site_id
+   where i.tenant_id = v_tenant and (
+        (p_kind = 'incidents_open' and i.status <> 'closed')
+     or (p_kind = 'incidents_high' and i.status <> 'closed' and i.severity in ('high', 'critical'))
+     or (p_kind = 'incidents_awaiting_investigation' and i.status in ('reported', 'acknowledged'))
+     or (p_kind = 'incidents_awaiting_resolution' and i.status in ('investigating', 'corrective_action', 'pending_closure')))
+  union all
+  select c.id, c.contract_number, concat_ws(' · ', cl.name, 'ends ' || coalesce(c.end_date::text, 'no end date'), c.status::text),
+         c.end_date::timestamptz, null, '/contracts/' || c.id
+    from public.contracts c left join public.clients cl on cl.id = c.client_id
+   where c.tenant_id = v_tenant and (
+        (p_kind = 'contracts_active' and c.status = 'active')
+     or (p_kind = 'contracts_pending' and c.status = 'draft')
+     or (p_kind = 'contracts_expiring' and (c.status = 'expiring' or (c.status = 'active' and c.end_date between v_today and v_soon)))
+     or (p_kind = 'contracts_expired' and (c.status = 'expired' or (c.status in ('active', 'expiring') and c.end_date < v_today))))
+  union all
+  select r.id, coalesce(q.name, 'Compliance record'), concat_ws(' · ', st.name, cl.name, r.status::text), r.expiry_date::timestamptz,
+         case when r.status = 'expired' or r.expiry_date < v_today then 'high' else 'medium' end, '/compliance'
+    from public.compliance_records r
+    left join public.compliance_requirements q on q.id = r.requirement_id
+    left join public.sites st on st.id = r.site_id left join public.clients cl on cl.id = r.client_id
+   where r.tenant_id = v_tenant and (
+        (p_kind = 'compliance_expiring' and r.status not in ('waived', 'expired') and r.expiry_date between v_today and v_soon)
+     or (p_kind = 'compliance_expired' and r.status <> 'waived' and (r.status = 'expired' or r.expiry_date < v_today)))
+  union all
+  select d.id, replace(d.document_type::text, '_', ' ') || ' · ' || d.file_name,
+         trim(coalesce(e.first_name, '') || ' ' || coalesce(e.last_name, '')), d.expiry_date::timestamptz,
+         case when d.status = 'expired' or d.expiry_date < v_today then 'high' else 'medium' end, '/documents/manage'
+    from public.employee_documents d left join public.employees e on e.id = d.employee_id
+   where d.tenant_id = v_tenant and (
+        (p_kind = 'documents_expiring' and d.status not in ('archived', 'rejected', 'expired') and d.expiry_date between v_today and v_soon)
+     or (p_kind = 'documents_expired' and d.status not in ('archived', 'rejected') and (d.status = 'expired' or d.expiry_date < v_today)))
+  union all
+  select l.id, trim(coalesce(e.first_name, '') || ' ' || coalesce(e.last_name, '')),
+         l.start_date || ' to ' || l.end_date || ' · ' || l.status::text, l.start_date::timestamptz, null, '/leave/management'
+    from public.leave_requests l join public.employees e on e.id = l.employee_id
+   where l.tenant_id = v_tenant and (
+        (p_kind = 'leave_pending' and l.status = 'pending')
+     or (p_kind = 'employees_on_leave' and l.status = 'approved' and l.start_date <= v_today and l.end_date >= v_today))
+  union all
+  select e.id, trim(e.first_name || ' ' || e.last_name), e.employee_number, e.created_at, null, '/employees/' || e.id
+    from public.employees e
+   where e.tenant_id = v_tenant and p_kind = 'employees_no_assignment' and e.employment_status = 'active'
+     and not exists (select 1 from public.site_assignments sa where sa.employee_id = e.id
+                      and (sa.start_date is null or sa.start_date <= v_today) and (sa.end_date is null or sa.end_date >= v_today))
+  union all
+  select a.id, a.asset_number || ' · ' || a.name, concat_ws(' · ', a.status::text, st.name), a.updated_at,
+         case when a.status in ('lost', 'damaged') then 'high' else 'medium' end, '/assets'
+    from public.assets a left join public.sites st on st.id = a.site_id
+   where a.tenant_id = v_tenant and p_kind = 'assets_attention' and a.status in ('maintenance', 'damaged', 'lost')
+  union all
+  select pr.id, pr.item_description, concat_ws(' · ', pr.status::text, 'qty ' || pr.quantity), pr.created_at, null, '/procurement'
+    from public.procurement_requests pr
+   where pr.tenant_id = v_tenant and p_kind = 'procurement_outstanding' and pr.status in ('requested', 'submitted', 'approved', 'ordered')
+  union all
+  select i.id, i.name, 'on hand ' || bal.qty || ' of reorder level ' || i.reorder_threshold, null, 'medium', '/inventory'
+    from public.inventory_items i
+    cross join lateral (select coalesce(sum(case when m.movement_type in ('receipt', 'transfer_in', 'return', 'adjustment') then m.quantity
+                                                 when m.movement_type in ('issue', 'transfer_out') then -m.quantity end), 0) qty
+                          from public.inventory_movements m where m.item_id = i.id) bal
+   where i.tenant_id = v_tenant and p_kind = 'low_stock' and i.is_active and i.reorder_threshold is not null and bal.qty <= i.reorder_threshold
+  ),
+  pg as (select * from u order by due nulls last, title limit p_limit offset p_offset)
+  select (select count(*) from u),
+         coalesce((select jsonb_agg(jsonb_build_object('id', id, 'title', title, 'subtitle', subtitle, 'due', due, 'severity', severity, 'href', href) order by due nulls last, title) from pg), '[]'::jsonb)
+    into v_total, v_rows;
+  return jsonb_build_object('kind', p_kind, 'total', v_total, 'limit', p_limit, 'offset', p_offset, 'rows', v_rows);
+end;
+$$;
+
 -- The organisation's own subscription. Organisation administrators only.
 create or replace function public.my_organization_subscription()
 returns jsonb
@@ -476,10 +592,12 @@ revoke execute on function public.owner_dashboard_summary(date) from public, ano
 revoke execute on function public.owner_attendance_attention(date, int, int) from public, anon;
 revoke execute on function public.owner_dashboard_sites(date, text, text, int, int) from public, anon;
 revoke execute on function public.owner_dashboard_trends(date, date, text) from public, anon;
+revoke execute on function public.owner_dashboard_drilldown(text, date, int, int) from public, anon;
 revoke execute on function public.my_organization_subscription() from public, anon;
 grant execute on function public.owner_shift_states(date, timestamptz) to authenticated;
 grant execute on function public.owner_dashboard_summary(date) to authenticated;
 grant execute on function public.owner_attendance_attention(date, int, int) to authenticated;
 grant execute on function public.owner_dashboard_sites(date, text, text, int, int) to authenticated;
 grant execute on function public.owner_dashboard_trends(date, date, text) to authenticated;
+grant execute on function public.owner_dashboard_drilldown(text, date, int, int) to authenticated;
 grant execute on function public.my_organization_subscription() to authenticated;
