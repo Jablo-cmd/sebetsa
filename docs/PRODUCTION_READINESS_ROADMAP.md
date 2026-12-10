@@ -56,8 +56,9 @@ These need dashboard access or a production decision. Everything else proceeds w
 
 ## Phase 5 — Notifications (F-12, F-21)
 
-- [ ] Deno behavioural tests for dispatch, retry, dead letter, auth
-- [ ] Preferences/consent/unsubscribe
+- [x] Deno behavioural tests for dispatch, retry, backoff, dead letter, auth, unconfigured channel (16 tests, run in CI). Dispatcher refactored to an injectable handler; permanent 4xx provider errors now dead-letter immediately (behaviour change). Status: In review
+- [x] Enqueue path: before this, NOTHING inserted into `notification_deliveries`, so external delivery could not happen even with secrets set. Migration `20261210140000` adds an after-insert trigger honouring opt-in preferences (default off), profile destinations, quiet hours in the org timezone (deferred, not dropped), idempotent per (notification, channel). `live_notification_enqueue.sql` 9/9 on the local harness. NOT applied live. Status: In review
+- [ ] Unsubscribe/consent record UI (preferences table exists; no settings screen verified)
 - [ ] Admin delivery-status view
 - [ ] O-4 and a sandbox provider run
 
