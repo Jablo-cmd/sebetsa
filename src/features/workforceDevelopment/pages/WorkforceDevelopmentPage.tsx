@@ -13,6 +13,7 @@ import { workforceDevelopmentService } from '@/features/workforceDevelopment/ser
 import { PERFORMANCE_STATUS_LABELS } from '@/features/workforceDevelopment/types/workforceDevelopment.types';
 import type { Skill, EmployeeSkill, EmployeeQualification, TrainingProgram, TrainingEnrollment, PerformanceReview } from '@/features/workforceDevelopment/types/workforceDevelopment.types';
 import { getDbErrorMessage } from '@/lib/dbErrors';
+import { currentYear } from '@/lib/businessDate';
 
 /** HR/operations-management tier (can_manage_employees): manage the skills
  * catalogue, verify qualifications, enroll employees in training, and run
@@ -126,9 +127,9 @@ export function WorkforceDevelopmentPage() {
 
   const handleCreateReview = async () => {
     if (!selectedEmployee || !user) return;
-    const now = new Date();
-    const periodStart = new Date(now.getFullYear(), 0, 1).toISOString().slice(0, 10);
-    const periodEnd = new Date(now.getFullYear(), 5, 30).toISOString().slice(0, 10);
+    const year = currentYear();
+    const periodStart = `${year}-01-01`;
+    const periodEnd = `${year}-06-30`;
     try {
       await workforceDevelopmentService.createReview(selectedEmployee.id, user.id, periodStart, periodEnd);
       void loadEmployeeData();

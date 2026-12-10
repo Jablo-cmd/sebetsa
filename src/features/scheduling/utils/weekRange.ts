@@ -1,3 +1,5 @@
+import { localDateString } from '@/lib/businessDate';
+
 /**
  * Week-grid date math for the Schedule page. A "week" is Monday-to-Monday
  * (exclusive end), independent of the visitor's system locale's first day
@@ -20,7 +22,7 @@ export function addDays(date: Date, days: number): Date {
 }
 
 export function toDateInputValue(date: Date): string {
-  return date.toISOString().slice(0, 10);
+  return localDateString(date);
 }
 
 /** The 7 calendar days (Monday-Sunday) of the week containing `date`. */

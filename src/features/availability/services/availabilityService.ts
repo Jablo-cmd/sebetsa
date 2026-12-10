@@ -6,6 +6,7 @@ import type {
   AvailabilityException,
   CreateAvailabilityExceptionInput,
 } from '@/features/availability/types/availability.types';
+import { todayInTimeZone } from '@/lib/businessDate';
 
 function toWindow(row: EmployeeAvailabilityRow): AvailabilityWindow {
   return {
@@ -66,7 +67,7 @@ async function deleteWindow(id: string): Promise<void> {
 
 /** Exceptions from today onward — past exceptions are historical noise for the editor, not something anyone needs to manage. */
 async function getUpcomingExceptions(employeeId: string): Promise<AvailabilityException[]> {
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = todayInTimeZone();
   const { data, error } = await supabase
     .from('employee_availability_exceptions')
     .select('*')

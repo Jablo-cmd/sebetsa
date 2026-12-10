@@ -102,75 +102,20 @@ jobs:
           path: test-results/
           retention-days: 7
 
-  deploy:
-    name: Deploy to GitHub Pages
-    # Deploy the authenticated application only after the security and quality gates pass.
+  # Single aggregate check. Make THIS the required status check in branch
+  # protection and in Vercel's Deployment Checks, so adding or renaming a job
+  # above never silently drops a gate. Production is hosted on Vercel; there
+  # is intentionally no deploy job in this workflow.
+  release-gate:
+    name: Release gate
+    if: always()
     needs: [quality, edge-functions, rls-tests, e2e]
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-
-      - name: Verify production Supabase configuration
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+      - name: Require every gate to have succeeded
         run: |
-          if [ -z "$VITE_SUPABASE_URL" ]; then
-            echo "::error::Missing GitHub Actions secret VITE_SUPABASE_URL in the github-pages environment."
-            exit 1
-          fi
-          if [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
-            echo "::error::Missing GitHub Actions secret VITE_SUPABASE_ANON_KEY in the github-pages environment."
-            exit 1
-          fi
-          case "$VITE_SUPABASE_URL" in
-            https://*.supabase.co) ;;
-            *)
-              echo "::error::VITE_SUPABASE_URL must be the hosted Supabase Project URL (https://<project-ref>.supabase.co)."
-              exit 1
-              ;;
-          esac
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build production site
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          VITE_APP_NAME: Sebetsa
-        run: npm run build
-
-      - name: Configure custom domain
-        run: echo "sebetsa.aurisnexus.co.za" > dist/CNAME
-
-      - name: Verify Pages entrypoint
-        run: |
-          test -f dist/index.html
-          # Sebetsa uses BrowserRouter. GitHub Pages needs an SPA fallback
-          # so direct visits/refreshes of application routes do not 404.
-          cp dist/index.html dist/404.html
-
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: ./dist
-
-      - name: Deploy Pages artifact
-        id: deployment
-        uses: actions/deploy-pages@v4
+          echo "quality=${{ needs.quality.result }} edge=${{ needs.edge-functions.result }} rls=${{ needs.rls-tests.result }} e2e=${{ needs.e2e.result }}"
+          test "${{ needs.quality.result }}" = "success"
+          test "${{ needs.edge-functions.result }}" = "success"
+          test "${{ needs.rls-tests.result }}" = "success"
+          test "${{ needs.e2e.result }}" = "success"

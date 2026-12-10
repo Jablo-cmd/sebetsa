@@ -33,7 +33,7 @@ export function DashboardSidebar({ onNavigate }: DashboardSidebarProps) {
       <nav aria-label="Main" className="flex flex-1 flex-col gap-5 overflow-y-auto px-3 py-4">
         {sections.map((section) => (
           <div key={section.label}>
-            <p className="px-3 pb-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-sidebar-fg/50">
+            <p className="px-3 pb-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-sidebar-fg/70">
               {section.label}
             </p>
             <div className="flex flex-col gap-0.5">
@@ -74,7 +74,7 @@ export function DashboardSidebar({ onNavigate }: DashboardSidebarProps) {
             <span className="block truncate text-sm font-medium text-sidebar-fg">
               {fullName ?? 'Account'}
             </span>
-            <span className="block truncate text-xs capitalize text-sidebar-fg/60">
+            <span className="block truncate text-xs capitalize text-sidebar-fg/75">
               {profile?.role ? profile.role.replace(/_/g, ' ') : '—'}
             </span>
           </span>

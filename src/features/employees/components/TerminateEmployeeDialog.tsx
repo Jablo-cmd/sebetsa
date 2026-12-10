@@ -5,6 +5,7 @@ import { TextField } from '@/components/ui/TextField';
 import { employeeService } from '@/features/employees/services/employeeService';
 import { getDbErrorMessage } from '@/lib/dbErrors';
 import type { Employee } from '@/features/employees/types/employee.types';
+import { todayInTimeZone } from '@/lib/businessDate';
 
 export interface TerminateEmployeeDialogProps {
   isOpen: boolean;
@@ -13,7 +14,7 @@ export interface TerminateEmployeeDialogProps {
   onTerminated: (employee: Employee) => void;
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => todayInTimeZone();
 
 export function TerminateEmployeeDialog({ isOpen, onClose, employee, onTerminated }: TerminateEmployeeDialogProps) {
   const [terminationDate, setTerminationDate] = useState(today);

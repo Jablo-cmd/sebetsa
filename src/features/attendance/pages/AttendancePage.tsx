@@ -15,9 +15,10 @@ import { NoActiveOrganizationNotice } from '@/components/ui/NoActiveOrganization
 import { TableScrollContainer } from '@/components/ui/TableScrollContainer';
 import { cn } from '@/lib/cn';
 import { getDbErrorMessage } from '@/lib/dbErrors';
+import { todayInTimeZone } from '@/lib/businessDate';
 
 function todayIsoDate(): string {
-  return new Date().toISOString().slice(0, 10);
+  return todayInTimeZone();
 }
 
 const STATUS_OPTIONS: { value: AttendanceStatus; label: string }[] = [

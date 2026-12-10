@@ -10,6 +10,7 @@ import { hasPermission } from '@/features/rbac';
 import { reportsService, type OperationalMetrics } from '@/features/reports/services/reportsService';
 import { toCsv } from '@/lib/csv';
 import { getDbErrorMessage } from '@/lib/dbErrors';
+import { currentMonthRange } from '@/lib/businessDate';
 
 interface MetricCard {
   label: string;
@@ -46,9 +47,7 @@ export function ReportsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const now = new Date();
-  const periodStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
-  const periodEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().slice(0, 10);
+  const { start: periodStart, end: periodEnd } = currentMonthRange();
 
   const load = useCallback(async () => {
     if (!organization) return;

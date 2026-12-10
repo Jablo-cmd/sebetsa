@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { todayInTimeZone } from '@/lib/businessDate';
 
 export type SubscriptionStatus = 'trialing' | 'active' | 'past_due' | 'cancelled';
 
@@ -156,7 +157,7 @@ async function recordPayment(input: Omit<Payment, 'paidAt'> & { paidAt?: string 
       period_month: input.periodMonth,
       amount: input.amount,
       currency: input.currency,
-      paid_at: input.paidAt ?? new Date().toISOString().slice(0, 10),
+      paid_at: input.paidAt ?? todayInTimeZone(),
       reference: input.reference,
     },
     { onConflict: 'organization_id,period_month' },

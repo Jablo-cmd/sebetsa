@@ -1,13 +1,14 @@
 import { supabase } from '@/lib/supabase';
 import type { SiteStaffingRequirementRow } from '@/lib/dbTypes';
 import type { SiteWorkforceOverview, StaffingRequirement } from '@/features/siteOperations/types/siteOperations.types';
+import { todayInTimeZone } from '@/lib/businessDate';
 
 function toStaffingRequirement(row: SiteStaffingRequirementRow): StaffingRequirement {
   return { id: row.id, tenantId: row.tenant_id, siteId: row.site_id, label: row.label, requiredCount: row.required_count };
 }
 
 function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
+  return todayInTimeZone();
 }
 
 /**

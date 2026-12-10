@@ -11,6 +11,7 @@ import { complianceService } from '@/features/compliance/services/complianceServ
 import type { ComplianceRecord, ComplianceRequirement } from '@/features/compliance/types/compliance.types';
 import type { ComplianceStatusEnum } from '@/lib/dbTypes';
 import { getDbErrorMessage } from '@/lib/dbErrors';
+import { addDaysToIsoDate, todayInTimeZone } from '@/lib/businessDate';
 
 const STATUS_TONES: Record<ComplianceStatusEnum, StatusTone> = {
   pending: 'neutral',
@@ -92,9 +93,7 @@ export function CompliancePage() {
   const handleTrack = async (requirementId: string) => {
     setError(null);
     try {
-      const dueDate = new Date();
-      dueDate.setDate(dueDate.getDate() + 30);
-      await complianceService.upsertRecord({ requirementId, dueDate: dueDate.toISOString().slice(0, 10) });
+      await complianceService.upsertRecord({ requirementId, dueDate: addDaysToIsoDate(todayInTimeZone(), 30) });
       void load();
     } catch (err) {
       setError(getDbErrorMessage(err, 'Failed to start tracking this requirement.'));

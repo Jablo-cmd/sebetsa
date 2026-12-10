@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { StatPanel, type StatPanelTone } from '@/features/dashboard/components/DashboardPrimitives';
 import { reportsService, type OperationalMetrics } from '@/features/reports/services/reportsService';
+import { currentMonthRange } from '@/lib/businessDate';
 
 export interface OperationalExceptionsPanelProps {
   tenantId: string;
@@ -25,9 +26,7 @@ export function OperationalExceptionsPanel({ tenantId }: OperationalExceptionsPa
 
   useEffect(() => {
     let cancelled = false;
-    const now = new Date();
-    const periodStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
-    const periodEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().slice(0, 10);
+    const { start: periodStart, end: periodEnd } = currentMonthRange();
     setIsLoading(true);
     reportsService
       .getOperationalMetrics(tenantId, periodStart, periodEnd)

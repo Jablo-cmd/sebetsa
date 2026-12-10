@@ -6,6 +6,7 @@ import type {
   UpdateSiteAssignmentInput,
   SiteAssignmentsListFilters,
 } from '@/features/siteAssignments/types/siteAssignment.types';
+import { todayInTimeZone } from '@/lib/businessDate';
 
 function toSiteAssignment(row: SiteAssignmentRow): SiteAssignment {
   return {
@@ -22,7 +23,7 @@ function toSiteAssignment(row: SiteAssignmentRow): SiteAssignment {
 }
 
 function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
+  return todayInTimeZone();
 }
 
 async function getSiteAssignments(tenantId: string, filters: SiteAssignmentsListFilters = {}): Promise<SiteAssignment[]> {

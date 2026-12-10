@@ -19,6 +19,7 @@ import { contractDocumentService, type ContractDocument } from '@/features/orgSt
 import type { ContractStatus } from '@/features/orgStructure/types/orgStructure.types';
 import type { SlaMetricTypeEnum } from '@/lib/dbTypes';
 import { getDbErrorMessage } from '@/lib/dbErrors';
+import { currentMonthRange } from '@/lib/businessDate';
 
 const METRIC_LABELS: Record<SlaMetricTypeEnum, string> = {
   staffing_fulfillment: 'Staffing fulfilment (%)',
@@ -153,9 +154,7 @@ export function ContractDetailPage() {
   const handleComputeSla = async (definitionId: string) => {
     setSlaError(null);
     try {
-      const now = new Date();
-      const periodStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
-      const periodEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().slice(0, 10);
+      const { start: periodStart, end: periodEnd } = currentMonthRange();
       await slaService.computeMeasurement(definitionId, periodStart, periodEnd);
       void loadSla();
     } catch (err) {
