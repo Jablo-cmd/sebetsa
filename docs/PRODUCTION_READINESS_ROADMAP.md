@@ -126,3 +126,7 @@ These need dashboard access or a production decision. Everything else proceeds w
 - Added `/employees/import` (permission `employee.manage`): template download, client-side parse and preview, per-row validation (ISO dates, duplicate employee numbers in file, department/position matched by name and never created), caps of 500 rows / 1 MB, sequential create via the existing service so RLS and validation apply, per-row result list.
 - `toCsv` now neutralises spreadsheet formulas in string cells (CSV injection in report exports).
 - Evidence: unit tests (employeeImport, csvImport, csv), typecheck, eslint, build clean. Not yet verified: a real import against a staging backend (no staging project); duplicate-against-database detection relies on the server rejecting the row.
+
+### Release log: dispatcher v3
+- `notifications-dispatch` redeployed (v3, verify_jwt off, own secret check) so live matches the repo (email settings footer via `APP_URL`). Verified live: POST without secret 401, GET 405, wrong secret 401. Still inert: no dispatch secret, provider keys or `APP_URL` are set, so nothing can be sent.
+- Next design item: admin delivery-status view. `notification_deliveries` has no organisation column and only an own-row select policy, so it needs an org-scoped, destination-redacting RPC (reviewed migration + RLS tests) rather than a broad grant.
