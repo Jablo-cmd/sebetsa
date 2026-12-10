@@ -162,6 +162,8 @@ begin
     ('tenant','B admin reassigns tenant A task (RPC)',u_adm_b,'organization_administrator',$q$select public.reassign_task('a0000000-0000-0000-0000-000000000501','b0000000-0000-0000-0000-000000000401','x')$q$,false,'denied'),
     ('tenant','B admin escalates tenant A tasks (RPC)',u_adm_b,'organization_administrator',$q$select public.escalate_overdue_tasks('a0000000-0000-0000-0000-0000000000a1')$q$,false,'denied'),
     ('tenant','B admin reads tenant A organization row',u_adm_b,'organization_administrator',$q$select 1 from public.organizations where id='a0000000-0000-0000-0000-0000000000a1'$q$,false,'zero'),
+    ('tenant','B admin reads site of tenant A task via helper RPC',u_adm_b,'organization_administrator',$q$select 1 where public.task_site('a0000000-0000-0000-0000-000000000501') is not null$q$,false,'zero'),
+    ('tenant','A admin reads site of own task via helper (control)',u_adm_a,'organization_administrator',$q$select 1 where public.task_site('a0000000-0000-0000-0000-000000000501') is not null$q$,false,'rows>0'),
     -- ===== site scope: site manager assigned only to site A1 =====
     ('site','site manager reads tasks at other site',   u_sm_a1,'site_manager',$q$select 1 from public.tasks where site_id='a0000000-0000-0000-0000-000000000302'$q$,false,'zero'),
     ('site','site manager reads shifts at other site',  u_sm_a1,'site_manager',$q$select 1 from public.shifts where site_id='a0000000-0000-0000-0000-000000000302'$q$,false,'zero'),

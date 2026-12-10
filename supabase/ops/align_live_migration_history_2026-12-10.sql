@@ -15,6 +15,8 @@
 --   20261207170425 organization_presence                    -> 20261207220000
 --   20261210093806 revoke_anon_privileges                   -> 20261210090000
 --   20261210093813 storage_bucket_limits                    -> 20261210090100
+--   <connector ts> scope_aware_authorization                -> 20261210100000
+--   <connector ts> scope_lookup_tenant_guard                -> 20261210100100
 --   (new row)      platform_admin_update_organizations      -> 20261207170000
 --                  (the organizations_update_by_platform_admin policy already exists live)
 --
@@ -30,11 +32,13 @@ update supabase_migrations.schema_migrations set version = '20261207210000' wher
 update supabase_migrations.schema_migrations set version = '20261207220000' where version = '20261207170425' and name = 'organization_presence';
 update supabase_migrations.schema_migrations set version = '20261210090000' where version = '20261210093806' and name = 'revoke_anon_privileges';
 update supabase_migrations.schema_migrations set version = '20261210090100' where version = '20261210093813' and name = 'storage_bucket_limits';
+update supabase_migrations.schema_migrations set version = '20261210100000' where name = 'scope_aware_authorization';
+update supabase_migrations.schema_migrations set version = '20261210100100' where name = 'scope_lookup_tenant_guard';
 insert into supabase_migrations.schema_migrations (version, name)
 values ('20261207170000', 'platform_admin_update_organizations')
 on conflict (version) do nothing;
 
--- Expect 10 rows from 20261207150000 onward, matching supabase/migrations.
+-- Expect 12 rows from 20261207150000 onward, matching supabase/migrations.
 select version, name from supabase_migrations.schema_migrations where version >= '20261207150000' order by version;
 
 commit;
