@@ -40,8 +40,28 @@ export function toQrDataUri(qrCode: string): string {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
+/**
+ * An abandoned set-up (closed tab, failed Cancel) leaves an unverified factor behind, and Supabase
+ * then refuses every later enrol with a duplicate-name error, so the user is locked out of
+ * setting up two-factor authentication. Unverified factors never count as active MFA, so
+ * removing them before a fresh enrol is safe. Verified factors are never touched here.
+ * Best-effort: a failure here must not block the enrol attempt itself.
+ */
+async function clearStaleUnverifiedFactors(): Promise<void> {
+  try {
+    const { data } = await supabase.auth.getUser();
+    const stale = (data.user?.factors ?? []).filter((factor) => factor.factor_type === 'totp' && factor.status === 'unverified');
+    for (const factor of stale) {
+      await supabase.auth.mfa.unenroll({ factorId: factor.id });
+    }
+  } catch {
+    // ignore: the enrol call below reports the real error if one remains
+  }
+}
+
 /** Starts TOTP enrollment. The returned factor is `unverified` until verifyEnrollment() succeeds — listFactors() won't count it as active MFA until then. */
 async function startEnrollment(): Promise<EnrollmentResult> {
+  await clearStaleUnverifiedFactors();
   const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', issuer: 'Sebetsa' });
   if (error) throw error;
   // enroll()'s return type is a { type: 'totp' } | { type: 'phone' } union
