@@ -1,7 +1,7 @@
 # Platform Owner Dashboard and Command Centre
 
-Status: **Phase 1 implemented and covered by automated tests. Not applied to the live database, not deployed, not staging-verified.**
-Branch: `claude/platform-owner-command-centre` (nothing merged to `main`).
+Status: **Phase 1 implemented, covered by automated tests, applied to the live database and deployed to production (PR #5, 2026-12-11). Not staging-verified; the screens have not been checked in a browser against real data by me.**
+Server-side suspension enforcement shipped separately (PR #6); see the last section.
 
 ## 1. What this is
 

@@ -1,24 +1,24 @@
 # Sebetsa production-readiness report
 
 Evidence-based status. Nothing here is marked done unless its acceptance criteria were demonstrated; each row says how.
-Companion: `PRODUCTION_READINESS_ROADMAP.md` (the checklist). Last updated 2026-12-10.
+Companion: `PRODUCTION_READINESS_ROADMAP.md` (the checklist). Last updated 2026-12-11.
 
-**Current verified score: 68/100** (2026-12-10, up from the 56/100 baseline). Same seven categories as the baseline audit.
+**Current verified score: 71/100** (2026-12-11; 68/100 on 2026-12-10; 56/100 baseline). Same seven categories as the baseline audit.
 Verdict unchanged: **ready for a controlled pilot, not for open commercial launch.** Every point below rests on evidence in this file or the roadmap release logs.
 
 | Category | Baseline | Now | Why it moved | What still holds it back |
 |---|---:|---:|---|---|
 | Product proposition | 7/10 | 7/10 | No change | Client portal is read-only and unverified in a browser |
-| Functional completeness | 10/15 | 12/15 | CSV import, ledger refund/waiver/reversal screens, notification settings and admin delivery view, privacy notice | No onboarding wizard or client portal; earlier-month ledger not browsable |
+| Functional completeness | 10/15 | 13/15 | Adds the organisation owner dashboard (KPIs, today's operations, sites, drill-downs, analytics, subscription view) and the platform owner command centre (KPIs, revenue, organisations, audited suspend/reactivate); earlier: CSV import, ledger screens, delivery view, privacy notice, read-only client portal | No onboarding wizard; earlier-month ledger not browsable; neither dashboard checked in a browser against real data; several owner-dashboard metrics declared unavailable (contract values, inspections, plan limits) |
 | Architecture and maintainability | 7/10 | 8/10 | All major dependencies upgraded, 0 `npm audit` vulnerabilities, real `tsc -b` gate | Service layer untested against a real backend |
-| Security and tenant isolation | 15/20 | 17/20 | Scope-aware RLS (118 checks), 44-check role matrix, site scope on incident/procurement RPCs, CSP/HSTS live, CSV formula neutralising, MFA code ready | 0 of 3 privileged accounts have MFA, so enforcement is off; leaked-password protection off; no server-side aal2; storage, HR tables and realtime not in the role tests |
-| Testing and QA | 8/15 | 11/15 | 243 unit tests, about 230 database checks in CI, 17 Deno tests, 68 e2e, all gated by one Release gate | No staging, no manual per-role pass, no 20-step acceptance run, services not covered |
+| Security and tenant isolation | 15/20 | 18/20 | Scope-aware RLS (118 checks), 44-check role matrix, site scope on incident/procurement RPCs, CSP/HSTS live, CSV formula neutralising, **organisation suspension now enforced in the database** (restrictive policy on every tenant table and storage, guard on all 68 callable definer functions; 41 checks plus a rolled-back end-to-end run on live) | MFA enrolment only just started (0 verified factors), so enforcement is off; leaked-password protection off; no server-side aal2; HR tables and realtime not in the role tests; service-role Edge Functions bypass suspension by design |
+| Testing and QA | 8/15 | 12/15 | 280 unit tests, 12 database suites with about 440 checks in CI (including 100 owner-dashboard, 46 platform and 41 suspension checks), 17 Deno tests, 107 e2e, all gated by one Release gate; the QR-code regression now has a browser test | No staging, no manual per-role pass, no 20-step acceptance run, services not covered |
 | Reliability and operations | 5/15 | 6/15 | Attendance duplicate guard live, notification outbox with retry/dead-letter, error boundary | Backups/PITR unverified, no restore drill, no error tracking, production still deploys without waiting for CI |
 | Commercial readiness | 4/15 | 7/15 | Append-only billing ledger live with screens, consent log, versioned privacy acknowledgement (gate off), CSV import, documented online-only decision | POPIA documents unreviewed by counsel, no erasure/export tooling, no payment gateway, notifications have never actually sent |
-| **Total** | **56** | **68** | | |
+| **Total** | **56** | **71** | | |
 
-Not counted because it is not demonstrated: real message delivery, a restore, behaviour of the upgraded libraries against a real backend, anything that needs the owner actions O-1 to O-7.
-Likely next movements: staging plus restore drill and acceptance run (+8 to +10), MFA enrolled and enforced with branch protection and gated deploys (+4), counsel-reviewed POPIA documents with erasure/export (+3), client portal (+3).
+Not counted because it is not demonstrated: real message delivery, a restore, either new dashboard rendered against real data in a browser, a live suspension of a real organisation, behaviour of the upgraded libraries against a real backend, anything that needs the owner actions O-1 to O-7.
+Likely next movements: staging plus restore drill and acceptance run (+8 to +10), MFA enrolled and enforced with branch protection and gated deploys (+4), counsel-reviewed POPIA documents with erasure/export (+3), browser verification of both dashboards on staging (+2).
 
 ## Evidence log
 
@@ -34,8 +34,12 @@ Likely next movements: staging plus restore drill and acceptance run (+8 to +10)
 | Error handling | Route-level error boundary, global error handlers, central `reportError` | 5 unit tests; typecheck/lint clean | Reporter is console-only until an error-tracking account exists (owner action O-6). Not exercised in a real browser |
 | Security headers | CSP, HSTS, Permissions-Policy, COOP added to `vercel.json`; ineffective `public/_headers` removed | Built app served with these exact headers: zero CSP violations on the login page; full e2e suite run against it: 68/68 pass | Not tested against the real Supabase host (no credentials here); realtime, signed-URL downloads and PDF export untested under the policy. Takes effect only when released |
 | Billing ledger | Append-only invoices + transactions replace overwrite-on-upsert payments; partial payments no longer read as paid | 15-scenario suite (`live_billing_ledger.sql`) passes in the CI harness run locally on PostgreSQL 16; rolled-back live dry run: migration applies, the 1 existing payment is backfilled (1 invoice, 1 transaction, status paid), command-centre figures identical before/after | Applied to live (1 invoice, 1 transaction, balance 0 verified afterwards). Refund, waiver and reversal screens now exist but are not browser-verified. Tested on PG16 locally, CI uses PG17 |
+| Org owner dashboard | Seven read functions (SECURITY INVOKER, so each caller's own RLS scopes every figure) plus screens | `live_owner_dashboard.sql` 100/100; 22 e2e; applied live 2026-12-10 and smoke-tested as a real organisation administrator in a rolled-back transaction (41 employees, 29 shifts today); merged and deployed (PR #4) | No staging; not browser-checked against real data. Metrics that cannot be computed are declared unavailable, not invented |
+| Platform command centre | Five platform-admin-only SECURITY DEFINER functions plus screens | `live_platform_command_centre.sql` 46/46; rolled-back live call as the platform admin returned real figures; applied live and deployed (PR #5) | Churn needs a cancellation date; no plans table, ticketing or health monitoring. Not browser-checked by me |
+| Suspension enforcement | A suspended organisation is blocked in Postgres, not only in the app | `live_org_suspension.sql` 41/41; dry run of the migration on the live schema (0 unguarded functions, 59 policies); then applied live (0 unguarded, 0 tables missing a policy); rolled-back end-to-end on live with a throwaway organisation: admin saw 1 site, then 0 and refused writes while suspended, then 1 again after reactivation. Throwaway data confirmed gone | Not tried on a real organisation (it would lock out real users). Service-role Edge Functions bypass RLS; sessions are not killed; only `suspended` is enforced (`inactive`/`pending` are app-only) |
+| MFA enrolment | QR code and retry bugs fixed | Three production bugs found from the user's screenshots and fixed: QR prefixed twice (invisible image; Chromium shows width 0 vs 100), a stale unverified factor blocking every retry (removed; page now clears abandoned factors first), QR now drawn in the browser; 7 unit tests and 1 e2e test; the user confirmed the QR code shows | No verified factor exists yet; sign-in with a code has not been tested; enforcement stays off |
 
 ## Not yet started or blocked
 
-Backups/restore drill, MFA enforcement, client portal, per-role UI pass, performance review, the 20-step acceptance workflow, retention/erasure/export tooling. See the roadmap for owner
+Backups/restore drill, MFA enforcement (enrolment in progress), per-role UI pass, the 20-step acceptance workflow, retention/erasure/export tooling, a staging project. See the roadmap for owner
 actions that gate several of these.

@@ -2,7 +2,7 @@
 
 Living checklist. An item is **Done** only when its acceptance criteria were demonstrated (evidence linked in
 `PRODUCTION_READINESS_REPORT.md`). Code written but not yet demonstrated is **In review**.
-Baseline: 56/100 on 2026-12-10 (see the verification audit; findings F-01..F-24). Re-scored 68/100 on 2026-12-10, see the report.
+Baseline: 56/100 on 2026-12-10 (see the verification audit; findings F-01..F-24). Re-scored 68/100 on 2026-12-10 and 71/100 on 2026-12-11, see the report.
 
 Status key: Done · In review · In progress · Todo · Blocked (needs owner action)
 
@@ -111,6 +111,7 @@ These need dashboard access or a production decision. Everything else proceeds w
 
 - [x] Live read-only check (counts only): 3 active privileged accounts (1 platform admin, 1 org admin, 1 HR user); **0 have a verified MFA factor.** Turning enforcement on will push all three to enrolment on next load.
 - [x] Client route gate `mfaEnrollmentRequired` behind build flag `VITE_ENFORCE_MFA=true`, **off by default** (no behaviour change on deploy). The enrolment page stays reachable so nobody is locked out; 5 unit tests. Status: In review
+- [x] Enrolment page bugs fixed (2026-12-11): QR code invisible (data-URI prefixed twice), retry blocked by an abandoned unverified factor, QR now drawn in the browser; the owner confirmed the QR code shows. Enrolment of the platform owner started; **0 verified factors yet**. Status: In review
 - [ ] Owner action: enrol the three accounts, then set `VITE_ENFORCE_MFA=true` in Vercel (production sign-in behaviour change; deliberately not done by me)
 - [ ] Server-side enforcement (aal2 required in RLS for these roles). The UI gate is bypassable via direct API calls. Needs a reviewed migration and a break-glass recovery path first; not done
 
@@ -176,8 +177,21 @@ These need dashboard access or a production decision. Everything else proceeds w
 - Not verified: rendered against a real new organisation in a browser (no staging). This is a checklist, not a guided wizard; there is still no automated provisioning of a new customer organisation.
 
 
-## Platform Owner Command Centre (branch `claude/platform-owner-command-centre`)
+## Platform Owner Command Centre
 
-- [x] Phase 1: overview KPIs, revenue analytics, organisation list/detail, suspend/reactivate (audited), onboarding view. Automated tests passed; not staging-verified, not deployed. See `docs/PLATFORM_OWNER_DASHBOARD.md`.
-- [ ] Server-side enforcement of organisation suspension (needs owner approval)
+- [x] Phase 1: overview KPIs, revenue analytics, organisation list/detail, suspend/reactivate (audited), onboarding view. Applied live, merged and deployed 2026-12-11 (PR #5). Automated tests passed; not staging-verified. See `docs/PLATFORM_OWNER_DASHBOARD.md`. Status: In review (not browser-verified on real data)
+- [x] Server-side enforcement of organisation suspension: migration `20261211120000_enforce_organization_suspension.sql` applied live and merged (PR #6). 41 checks, live dry run, rolled-back live end-to-end. Status: In review (never exercised on a real organisation)
 - [ ] Plans table, cancellation date (churn), support ticket system, health monitoring, security centre, settings/flags: need data models or infrastructure first
+- [ ] Suspension also for `inactive`/`pending`, session revocation on suspend, and a suspension rule for service-role jobs (dispatcher). Needs a reviewed design
+
+## Organisation Owner Dashboard
+
+- [x] Seven `owner_*` read functions and `my_organization_subscription`, SECURITY INVOKER except the subscription view; drill-down pages, attendance attention, analytics, subscription page, KPI cards linked to records. Applied live 2026-12-10 (`owner_dashboard_rpcs`), merged and deployed 2026-12-11 (PR #4). 100 database checks, 22 e2e. Status: In review (no staging; not browser-checked on real data)
+- [ ] Not delivered, need data or decisions: onboarding status, required-document list, contract values, inspections, plan limits, tasks by employee/supervisor, report grouping by client/employee/supervisor, sidebar regrouping, deep-link filters on legacy list pages, `SiteOperationsPage` UTC boundary fix. See `docs/ORGANISATION_OWNER_DASHBOARD.md`
+
+### Release log: owner dashboard, command centre, suspension, MFA fixes (2026-12-10 to 2026-12-11)
+- PR #4 (owner dashboard), PR #5 (command centre, merged with main; navigation conflicts resolved, "Subscribers" replaced by "Organisations"), PR #6 (suspension enforcement), PR #7, #8, #9 (MFA QR and retry fixes). Each merged only after CI was green, each migration applied to live only after a rolled-back dry run, and each apply was explicitly approved by the user.
+- Live migrations added: `owner_dashboard_rpcs`, `platform_owner_command_centre`, `enforce_organization_suspension`.
+- Live end-to-end suspension test used a throwaway organisation inside a rolled-back transaction (no residue). A persistent test organisation was then created at the owner's request and removed afterwards: it and its one login were deleted after counting exactly one profile, one client, one site and nothing else; verified 0 leftovers. One stale unverified MFA factor (the platform owner's abandoned set-up) was also removed after the owner approved.
+- Observation to confirm with the owner: the organisation count briefly read 3 when only 2 were expected; not created by this work and left untouched.
+- Open owner actions unchanged: O-1 to O-7, MFA enrolment of the three privileged accounts then `VITE_ENFORCE_MFA=true`. Note the project uses the default email sender, which may not deliver to non-team addresses (password-reset mail for a test login may not arrive).
