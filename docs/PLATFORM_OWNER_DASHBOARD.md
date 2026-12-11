@@ -73,10 +73,30 @@ Suspend / reactivate / activate: confirm step with mandatory reason, server perm
 | Security centre: failed logins, suspicious activity | Auth audit log is empty / not exposed; MFA factor data needs a reviewed definer function |
 | Feature flags, announcements, maintenance mode, settings, notification templates | No data model |
 | Admin access management, time-limited audited support access | No mechanism |
-| **Suspension is not enforced server-side** | Status `suspended` is honoured only by the front end. A suspended organisation's users can still call the API. Fixing it changes core authorisation (`current_tenant_id()` or policies) and needs its own reviewed migration, tests and owner approval |
+| Suspension enforcement | Enforced in the database by migration `20261211120000_enforce_organization_suspension.sql` (see below). Only status `suspended` blocks; `inactive` and `pending` are not blocked by the database |
 
 ## 9. Rollout
 
 1. Review the migration. It is additive and contains no destructive SQL.
 2. Apply to a staging project (none exists yet: owner action O-5), run `supabase/rls-tests/run.sh` equivalents, verify with a platform account.
 3. With explicit approval, apply to production, then merge. No production change has been made.
+
+
+## Server-side suspension enforcement
+
+A suspended organisation is blocked in Postgres itself, not only in the app.
+
+- `caller_org_suspended()` is true when the caller belongs to a suspended organisation. Platform administrators are never treated as suspended. It is evaluated on every request, so suspending or reactivating takes effect immediately with no token refresh.
+- A RESTRICTIVE policy `org_suspended_blocked` sits on every table that has a `tenant_id` and on `storage.objects`. Restrictive policies are ANDed with the existing ones, so they can only remove access. `profiles` keeps the user's own row readable, read only.
+- Every SECURITY DEFINER plpgsql function that signed-in users can call starts with a guard that raises `42501 organization is suspended`, because those functions bypass RLS. `get_leave_affected_shifts` (SQL language) carries the condition in its query. `record_presence` returns quietly so the app heartbeat never errors and a suspended organisation never looks active. `my_organization_subscription` stays readable so a suspended administrator can still see their plan.
+- `current_tenant_id()` is deliberately unchanged. Returning NULL for suspended users would make `p_tenant_id <> current_tenant_id()` checks evaluate to NULL and pass, which would open a cross-tenant hole.
+- A suspended user can still sign in, read their own profile and their own organisation row (so the app can explain why access is blocked). Nothing is deleted or altered; reactivating restores access at once.
+
+Tested by `supabase/rls-tests/live_org_suspension.sql` (41 checks): reads, writes, updates and deletes are shut, definer functions refuse, cross-tenant writes through a definer function fail, bystander and inactive organisations are unaffected, the platform owner is unaffected and still sees no tenant data, reactivation restores access immediately, and structural checks prove every tenant table has the policy and every callable definer function has the guard.
+
+Not covered by this change (documented gaps):
+
+- Edge Functions that run with the service role (for example the notification dispatcher) bypass RLS by design, so notifications queued for a suspended organisation can still be dispatched.
+- Existing sessions are not terminated; they simply stop returning data and the app shows its blocked screen.
+- Only `suspended` is enforced. `inactive` and `pending` organisations are still turned away by the app only.
+- SQL helper functions that return only the caller's own scope ids (for example `my_scope_site_ids`) are not guarded, because they expose no tenant rows and the tables they feed are already closed.
