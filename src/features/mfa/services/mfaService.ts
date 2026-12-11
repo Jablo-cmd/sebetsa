@@ -3,7 +3,7 @@ import type { Factor, AuthenticatorAssuranceLevels } from '@supabase/supabase-js
 
 export interface EnrollmentResult {
   factorId: string;
-  /** `data:image/svg+xml;utf-8,<svg>` — ready to drop straight into an <img src>. */
+  /** A `data:image/svg+xml` URI — ready to drop straight into an <img src>. */
   qrCodeDataUri: string;
   /** Shown alongside the QR code for a user who can't scan it (manual entry into their authenticator app). */
   secret: string;
@@ -27,6 +27,19 @@ async function listFactors(): Promise<Factor[]> {
   return factors.filter((factor) => factor.factor_type === 'totp' && factor.status === 'verified');
 }
 
+const SVG_DATA_PREFIX = 'data:image/svg+xml;utf-8,';
+
+/**
+ * supabase-js already prepends `data:image/svg+xml;utf-8,` to `totp.qr_code`
+ * (GoTrueClient.enroll), so prepending it again produced an SVG whose text was a
+ * data URI — a broken image and no visible QR code. Accept either the prefixed or the
+ * raw form, and percent-encode the markup so characters such as `#` cannot cut the URI short.
+ */
+export function toQrDataUri(qrCode: string): string {
+  const svg = qrCode.startsWith(SVG_DATA_PREFIX) ? qrCode.slice(SVG_DATA_PREFIX.length) : qrCode;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
 /** Starts TOTP enrollment. The returned factor is `unverified` until verifyEnrollment() succeeds — listFactors() won't count it as active MFA until then. */
 async function startEnrollment(): Promise<EnrollmentResult> {
   const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', issuer: 'Sebetsa' });
@@ -40,7 +53,7 @@ async function startEnrollment(): Promise<EnrollmentResult> {
   }
   return {
     factorId: data.id,
-    qrCodeDataUri: `data:image/svg+xml;utf-8,${encodeURIComponent(data.totp.qr_code)}`,
+    qrCodeDataUri: toQrDataUri(data.totp.qr_code),
     secret: data.totp.secret,
   };
 }
