@@ -1,6 +1,6 @@
 # Organisation Owner Dashboard
 
-Status: **Implemented and covered by automated tests on branch `claude/org-owner-dashboard`. The migration `owner_dashboard_rpcs` was applied to the live database on 2026-12-10 with explicit approval and smoke-tested read-only (rolled back). The front end is NOT deployed (branch not merged), and nothing is staging-verified.**
+Status: **Implemented, covered by automated tests, applied to the live database (`owner_dashboard_rpcs`, 2026-12-10) and deployed to production (PR #4 merged 2026-12-11). Not staging-verified; not checked in a browser against real data by me.**
 
 This is the customer-facing dashboard (the contractor running their own cleaning business). It is separate from the Platform Owner dashboard (`docs/PLATFORM_OWNER_DASHBOARD.md`), which operates Sebetsa as a SaaS business.
 
