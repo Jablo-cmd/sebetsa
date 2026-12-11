@@ -83,3 +83,44 @@ describe('startEnrollment', () => {
     await expect(mfaService.startEnrollment()).resolves.toMatchObject({ factorId: 'n' });
   });
 });
+
+
+describe('QR code drawing', () => {
+  it('draws a PNG data URI from the authenticator URI, not from the server SVG', async () => {
+    vi.resetModules();
+    vi.doMock('@/lib/supabase', () => ({
+      supabase: {
+        auth: {
+          getUser: async () => ({ data: { user: { factors: [] } } }),
+          mfa: {
+            enroll: async () => ({
+              data: { id: 'f', type: 'totp', totp: { qr_code: 'garbage-not-svg', secret: 'S', uri: 'otpauth://totp/Sebetsa:test?secret=JBSWY3DPEHPK3PXP&issuer=Sebetsa' } },
+              error: null,
+            }),
+          },
+        },
+      },
+    }));
+    const { mfaService } = await import('./mfaService');
+    const result = await mfaService.startEnrollment();
+    expect(result.qrCodeDataUri.startsWith('data:image/png;base64,')).toBe(true);
+    expect(result.qrCodeDataUri.length).toBeGreaterThan(500);
+  });
+
+  it('falls back to the server SVG when no authenticator URI is present', async () => {
+    vi.resetModules();
+    vi.doMock('@/lib/supabase', () => ({
+      supabase: {
+        auth: {
+          getUser: async () => ({ data: { user: { factors: [] } } }),
+          mfa: {
+            enroll: async () => ({ data: { id: 'f', type: 'totp', totp: { qr_code: '<svg xmlns="http://www.w3.org/2000/svg"/>', secret: 'S' } }, error: null }),
+          },
+        },
+      },
+    }));
+    const { mfaService } = await import('./mfaService');
+    const result = await mfaService.startEnrollment();
+    expect(result.qrCodeDataUri.startsWith('data:image/svg+xml')).toBe(true);
+  });
+});
