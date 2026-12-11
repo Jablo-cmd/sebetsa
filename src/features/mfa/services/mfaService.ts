@@ -59,6 +59,23 @@ async function clearStaleUnverifiedFactors(): Promise<void> {
   }
 }
 
+/**
+ * Draws the QR code in the browser from the authenticator URI, so it no longer depends on the
+ * SVG the server returns rendering as an <img>. Falls back to the server's SVG if drawing fails.
+ * The library is loaded on demand, only when someone starts set-up.
+ */
+async function buildQrDataUri(otpauthUri: string | undefined, serverSvg: string): Promise<string> {
+  if (otpauthUri) {
+    try {
+      const QRCode = (await import('qrcode')).default;
+      return await QRCode.toDataURL(otpauthUri, { errorCorrectionLevel: 'M', margin: 1, width: 320 });
+    } catch {
+      // fall through to the server's SVG
+    }
+  }
+  return toQrDataUri(serverSvg);
+}
+
 /** Starts TOTP enrollment. The returned factor is `unverified` until verifyEnrollment() succeeds — listFactors() won't count it as active MFA until then. */
 async function startEnrollment(): Promise<EnrollmentResult> {
   await clearStaleUnverifiedFactors();
@@ -73,7 +90,7 @@ async function startEnrollment(): Promise<EnrollmentResult> {
   }
   return {
     factorId: data.id,
-    qrCodeDataUri: toQrDataUri(data.totp.qr_code),
+    qrCodeDataUri: await buildQrDataUri(data.totp.uri, data.totp.qr_code),
     secret: data.totp.secret,
   };
 }
